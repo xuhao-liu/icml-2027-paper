@@ -1,0 +1,19 @@
+\section{Introduction}
+Whole-body trackers are policies that imitate reference motions. Trained on large motion corpora, one policy lets a humanoid robot execute many motions \citep{he2024omnih2o,liao2025beyondmimic,qi2026humanoidgpt,holomotion2,zeng2026scaling}. The policy receives a reference motion, the \emph{command}, and executes a motion that is close to it but not equal to it. \citet{xie2026ttco} reduce this gap at test time without retraining. They edit the command so that the \emph{executed} motion approaches the desired one, and find the edit by sampling: simulate many candidates, score them, keep the best. Four iterations of 80 rollouts, each 40 control steps long, cost 12{,}800 simulator steps for every 0.4\,s of motion.
+
+A rollout returns more than a score. It returns, for every body point and time, by how much and in which direction the robot missed. Search by score keeps one number of all this and uses it to decide which candidates survive. If one knows how policy and robot together (the closed loop) respond to command edits, the signed errors of a single replay already determine a correction of the whole motion (\cref{fig:overview}). What are the signs worth, and what kind of editor follows from the answer?
+
+\begin{figure}[t]
+\centering\input{overview}
+\vskip -0.05in
+\caption{\textbf{Three uses of one replay} of a motion with $W$ windows and $R_0$ effective degrees of freedom, under the assumptions of \cref{thm:currency}: known linear response, white errors, no noise.}
+\label{fig:overview}
+\end{figure}
+
+\textbf{An exchange rate.} For a linear response we compare three ways to read a replay (\cref{thm:currency}). A single replay with signed errors yields all directions of the error at once, and a few signed numbers per window suffice if few directions can be corrected. If every replay returns one score per window, $q$ further replays are worth at most $q$ signed numbers per window of the replay that we already have. If a replay only decides whether a candidate is kept, it yields at most one bit. Halving the expected reducible cost of a motion with $R_0$ effective degrees of freedom then takes at least $R_0/2$ replays, and on our tracker $R_0$ grew in proportion to the length of the motion.
+
+\textbf{The same replays, read differently.} \IntroInfo{}
+
+\textbf{An editor without resets.} The editor replays the whole motion, corrects all windows jointly from the signed errors, and repeats (\cref{sec:method}). At test time it never sets the robot to an intermediate state. Two points turned out to matter. First, how the response is identified. If the run-time feedback stays on in the training branches, a least-squares model fits its data better and edits worse, since the feedback reacts to the very errors that the model is meant to explain. We switch it off there. Second, the known feedback law belongs into the solve. \IntroEditor{}
+
+\textbf{Limits.} \IntroLimits{}

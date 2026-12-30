@@ -1,0 +1,64 @@
+\newcommand{\RulesTable}{\begin{table}[ht]
+\caption{First blind test: frozen rules and outcomes. Ours-20 and Ours-100 are the first version of the editor with 20 and 100 replays. Failed rules are in italics.}
+\label{tab:rules}\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lp{0.47\textwidth}ll@{}}\toprule
+& Rule & HoloMotion & Humanoid-GPT\\\midrule
+N1 & Global error, Ours-100 / best rival: interval below 1 & 0.90 [0.86, 0.94] & 0.92 [0.85, 0.99]\\
+N2 & Global error, Ours-20 / best rival: at most 1.10 & 1.05 [1.00, 1.11] & 1.07 [0.99, 1.17]\\
+N3 & Falls of Ours-20 and Ours-100 at most 2 points above the unedited command and the best rival & 0.0, 0.0 (0.1, 0.0) & 0.4, 0.3 (0.1, 1.3)\\
+N4 & Local error, Ours-100 / best rival: at most 1.05 & 1.02 [1.00, 1.04] & \emph{1.13 [1.09, 1.17]}\\
+N5 & Constant matrix: Ours-100 / whole-motion search with 12{,}820 steps below 1 & \emph{1.02 [0.96, 1.07]} & \emph{1.05 [1.00, 1.11]}\\
+N6 & Four signed projections miss at most 5\%, one misses more than 10\% & 4\%, 41\% & 1\%, 34\%\\
+N7 & Every scored learner misses more than 50\% and has a higher error than the signed one & $\ge70\%$; $\ge8.0$ (7.3)\,cm & $\ge133\%$; $\ge11.6$ (9.4)\,cm\\
+N8 & Changed robots: after eight executions lower error than unedited command, nominal Ours-100 and ILC, each on at least 3 of 4 & 4, 3, 4 & 4, 4, 4\\
+N9 & Falls there at most 2 points above the unedited command, mean over the robots & $0.0$ & $-0.6$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In the first test, one script stopped with a numerical error on the graphics processor before it had printed any result (the eigendecomposition for the projections of N6 on Humanoid-GPT). We moved this decomposition to double precision on the CPU for both trackers. Nothing else was changed after the freeze. The timing runs and the check in the second simulator were added later and touch no rule.}
+\newcommand{\MoreResults}{\SetTable
+
+\textbf{The two sets and seeds.} \Cref{tab:sets} separates the two blind sets. Two more runs of Ours-20 with other seeds differ from the first by at most 5\% on each set.
+
+\textbf{More search.} The last rows of \cref{tab:sets} were run after the blind test. With four times its budget TTCO is 6\% above Ours-100 on HoloMotion and 2\% below it on Humanoid-GPT, where it falls in 1.5\% of the replays. The other two searches stay above Ours-100 on both trackers with 53{,}140 and 51{,}220 steps.
+
+\textbf{Weight of the global error.} The solve weighs the global error three times as much as the error relative to the window start. After the blind test we ran Ours-100 on G1 Moves with weights 1 and 0.3 instead. The local error rises from 4.0 to 4.2 and 4.3\,cm on HoloMotion and from 3.8 to 3.9 and 4.0\,cm on Humanoid-GPT, and the global error from 5.1 to 5.5 and 6.1\,cm and from 6.5 to 6.4 and 6.9\,cm. The weight does not explain the local error on Humanoid-GPT.
+
+\textbf{The quantities of \cref{thm:currency} on the trackers.} We evaluated \cref{eq:tail} and $R_0$ for the world errors of six design motions of 30\,s per tracker with the response of the full network, $\lambda=0.003$ and unit weights. This is the smallest damping of the editor and its most frequent choice in the first round. Then $R_0$ lies between 84 and 119 on HoloMotion and between 68 and 93 on Humanoid-GPT, for 5{,}460 coordinates. The share $R_r/R_0$ is 0.75, 0.57, 0.40 and 0.29 for $r=1,2,4,8$ on the first tracker and 0.72, 0.50, 0.36 and 0.26 on the second. If the white errors are replaced by the measured ones, the same $r$ numbers per window leave 0.35, 0.045, 0.004 and 0.001, and 0.45, 0.018, 0.001 and 0.0004. More damping means fewer effective degrees of freedom: the mean $R_0$ is 21 and 18 for $\lambda=0.03$, and 3 for $\lambda=0.3$ on both trackers. The curve \emph{selected} of \cref{fig:theory} is the lowest of 16 searches at every number of replays, averaged over 48 draws of the errors: twelve cross-entropy methods with 40 candidates per round (six initial scales, 8 or 20 elites) and four hill climbers with an adaptive step (four initial steps). All of them draw in the eigenbasis of the covariance of the correction with its variances.
+
+\textbf{Second simulator.} The commands of Ours-100 for G1 Moves were optimized in MuJoCo Warp, in single precision on a graphics processor. Replayed in the original MuJoCo in double precision on a CPU they leave 5.1 and 6.5\,cm, the same as in the simulator in which they were found.
+
+\textbf{Timing.} One 30\,s motion from the design half, three settings of one process per setting, on a shared server with two 64-core AMD EPYC 9554 and one NVIDIA RTX 5880 Ada. For our editor every candidate replay runs in its own CPU process with one thread: MuJoCo in C, the observations in PyTorch, and the policy (for HoloMotion a C implementation that agrees with the released network to $10^{-5}$). The response network and the solves run on the graphics processor. Ours-7 takes 17 and 14\,s, Ours-20 23 and 18\,s, and Ours-100 with twelve processes 89 and 47\,s (medians of three runs). The solves take about 0.1\,s each. If its replays run on the GPU as well, Ours-20 takes 64\,s. The rivals run one motion at a time on the same GPU in MuJoCo Warp, all rollouts in one batch. A control step of a batch takes about 13\,ms there. Window search takes 7 and 6\,s with $4\times18$ and 17 and 14\,s with $8\times40$ rollouts, and with its final stage 216 and 189\,s. TTCO takes 382 and 339\,s with its final stage, and whole-motion search 335 and 306\,s. The steps of the final stage and of whole-motion search have to follow each other; on processor cores they would take less time.
+
+\textbf{Changed robots.} \Cref{tab:robots} lists the parameters. Load is added to the torso; friction, gains and armature are factors; the center of mass of the torso is shifted forward; commands of the policy reach the motors late by the delay.
+\begin{table}[ht]
+\caption{Parameters of the changed robots.}
+\label{tab:robots}\centering\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+& load (kg) & friction & stiffness & damping & armature & center of mass (m) & delay (ms)\\\midrule
+P0 & 4.0 & 0.70 & 0.85 & 1.20 & 1.00 & 0 & 4\\
+P1 & 0.0 & 0.77 & 0.83 & 1.05 & 1.06 & 0.012 & 8\\
+P2 & 3.7 & 0.89 & 0.84 & 0.80 & 1.01 & 0.024 & 4\\
+P3 & 0.2 & 1.17 & 1.10 & 1.16 & 0.85 & 0.005 & 12\\\bottomrule
+\end{tabular}
+\end{table}}
+\newcommand{\OldTable}{\begin{table}[ht]
+\caption{Set O, 40 LAFAN1 motions of an earlier test; not blind for the present paper. Geometric means; global and local error in cm, falls in percent.}
+\label{tab:old}\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}\toprule
+& \multicolumn{4}{c}{HoloMotion} & \multicolumn{4}{c}{Humanoid-GPT}\\\cmidrule(lr){2-5}\cmidrule(l){6-9}
+& steps & global & local & falls & steps & global & local & falls\\\midrule
+Not edited & 0 & 17.2 & 4.8 & 4.4 & 0 & 63.1 & 6.5 & 5.3\\
+Our earlier editor & 940 & 9.3 & 3.9 & 2.2 & 940 & 32.4 & 5.5 & 6.9\\
+Window search, untuned $8\times40$ & 13{,}120 & 8.1 & 3.8 & 1.4 & 13{,}120 & 24.4 & 5.0 & 4.2\\
+Window search, tuned $8\times40$ & 13{,}380 & 7.4 & 3.6 & 2.7 & 13{,}380 & 23.4 & 4.9 & 5.8\\
+TTCO $4\times80$ & 13{,}140 & 8.8 & 3.7 & 1.7 & 13{,}140 & 27.2 & 4.9 & 6.9\\
+\midrule
+Not edited, repeated & 0 & 17.1 & 4.7 & 3.9 & 0 & 62.1 & 6.4 & 5.8\\
+Best of three, 20 replays & 400 & 8.3 & 3.9 & 2.3 & 400 & 24.4 & 5.3 & 2.2\\
+Best of three, 100 replays & 2{,}072 & 6.9 & 3.7 & 1.9 & 2{,}144 & 20.3 & 5.1 & 1.4\\
+\textbf{Ours-20} & 496 & 7.6 & 3.6 & 1.7 & 568 & 24.6 & 5.4 & 5.3\\
+\textbf{Ours-50} & 1{,}096 & 7.4 & 3.6 & 2.8 & 1{,}192 & 24.5 & 5.4 & 5.8\\\bottomrule
+\end{tabular}
+\end{table}}

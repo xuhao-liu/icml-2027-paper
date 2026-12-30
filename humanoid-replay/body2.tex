@@ -1,0 +1,40 @@
+\section{Setting}
+\label{sec:setting}
+\textbf{Tracker and edits.} A fixed policy receives a command and drives a simulated Unitree G1, a humanoid with 29 joints, at 50 control steps per second. Without edits the command is the desired motion. An edit adds an offset that is specified every 0.2\,s, at a \emph{knot}, and interpolated linearly in between. A knot has 35 coordinates: pelvis position, a rotation vector for the pelvis, and 29 joint angles, in fixed units (\cref{app:impl}). We write $x\in\R^n$ for all knots of a motion; $n=5{,}250$ for 30\,s.
+
+\textbf{Error vectors.} We divide the motion into $W$ windows of 0.4\,s. The error vector $e_j\in\R^{420}$ of window $j$ holds the position errors of 14 body points at ten times within 0.8\,s from its start, so that neighboring windows overlap, weighted so that $\|e_j\|^2$ is a weighted sum of squared errors.
+
+\textbf{Run-time feedback.} All replays, also those of the unedited command, run with the same position feedback: every 0.2\,s the rest of the command is shifted against a fixed fraction of the current horizontal offset, for HoloMotion also of the heading error (\cref{app:impl}). Such feedback is known to help \citep{li2025clone,zhu2026clot,xu2026glori}.
+
+\textbf{Cost.} We count control steps over all simulated robots and divide by the number of windows. One replay of a whole motion costs 20 steps per window.
+
+\section{What Is One Error Trajectory Worth?}
+\label{sec:theory}
+\label{sec:currency}
+Let the errors respond linearly to the edit: $e_j(x)=b_j+J_jx\in\R^d$, where $J_j$ contains the drift along the motion and the run-time feedback. The cost is $F(x)=\sum_j\|e_j(x)\|^2+\lambda\|x\|^2$ with $\lambda>0$ and minimizer $x^*$. With $H=\sum_jJ_j\T J_j+\lambda\,\mathrm{Id}$ let $D(x)=F(x)-F(x^*)$ be the reducible cost and let $\sigma_{j1}\ge\sigma_{j2}\ge\dots$ be the singular values of $B_j=J_jH^{-1/2}$, padded with zeros. Put
+\begin{equation}
+R_r=\sum_{j=1}^W\sum_{i>r}\sigma_{ji}^2 .
+\label{eq:tail}
+\end{equation}
+\begin{theorem}
+\label{thm:currency}
+Let the $J_j\ne0$ be fixed and known, $b_1,\dots,b_W\sim\mathcal N(0,\mathrm{Id})$ independent, and $r$, $q$, $N$ fixed. All edits may use independent randomness. Then $\E D(0)=R_0=n-\lambda\tr H^{-1}$.\\
+(a) \emph{Signed.} From $r$ fixed linear projections of every $b_j$, all read off one replay of the unedited command, the best edit has $\E D\ge R_r$, with equality for the leading left singular vectors of $B_j$.\\
+(b) \emph{Scored.} Any edit computed from the scores $\|e_j\|^2$ of all windows in the unedited and in $q$ further replays, whose edits may depend on earlier scores, has $\E D\ge R_q$. Conversely, $q=2r+1$ random edits drawn in advance suffice for $\E D\le2R_r$.\\
+(c) \emph{Selected.} A search draws edits in rounds and uses its $N$ replays only to keep or drop each edit, by any rule. Later proposals and the result depend on the replays only through which edits were kept. If $\E D\le\eta R_0$ with $0<\eta<1$, then $N\ge\tfrac12R_0\log_2\tfrac1\eta$. If every window decides separately, $N\ge\tfrac1{2W}R_0\log_2\tfrac1\eta$.
+\end{theorem}
+By (a) and (b) signed errors and scores share one currency. No way to use the scores of $q$ further replays beats the best $q$ signed numbers per window of the replay that we already have, and $2r+1$ scored replays with random edits leave at most twice the residual of $r$ such numbers. If the $\sigma_{ji}$ decay fast, few such numbers are enough. $R_0$ is the effective number of degrees of freedom of the whole motion, as in ridge regression. On six motions of HoloMotion it grew in proportion to their length (\cref{app:more}), and with it the least number of replays that whole-motion selection needs for a fixed relative reduction. This includes cross-entropy methods that refit their proposal to an unordered elite set.
+
+\emph{Idea of the proof} (\cref{app:currency}). In the coordinates $z=H^{1/2}x$ the reducible cost is the squared distance to $z^*=-\sum_jB_j\T b_j$. For (b), the change of a score, $\|e_j(x)\|^2-\|e_j(0)\|^2=2\,b_j\T J_jx+\|J_jx\|^2$, gives one projection of $b_j$ whose direction the edit has chosen. Choosing it adaptively cannot beat $R_q$, as for linear measurements of Gaussian vectors \citep{traub1988information}, and random edits find the leading directions as in randomized range finding \citep{halko2011finding}. For (c), the result sees at most one bit per replay, and the rate-distortion function of $z^*$ bounds what $N$ bits can achieve.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{fig/theory8.pdf}
+\vskip -0.1in
+\caption{\textbf{\Cref{thm:currency} on learned responses.} Share of the reducible cost that is left; median over six design motions of 30\,s per tracker, white errors, $\lambda=0.003$. Dashed: the lower bounds of parts (b) and (c). Red labels: signed numbers read per window.}
+\label{fig:theory}
+\end{figure}
+
+\Cref{fig:theory} evaluates the theorem on the learned responses of design motions (\cref{sec:method}). Four signed numbers per window leave 40\% and 36\% of the reducible cost. Scores of random edits need about a dozen further replays to get there. The best of 16 searches that only select needs about 1{,}700 and 1{,}500 replays to halve the reducible cost, although we gave each of them the distribution of the correction; the bound of part (c) is 54 and 41. The figure uses white errors, as the theorem does. Measured errors are concentrated in fewer directions, and four numbers per window then capture most of what one correction can reach (\cref{sec:info}).
+
+\textbf{What the theorem leaves out.} It assumes a known response and no noise. Both assumptions favor the scores. A signed error is read off the replay. A score reveals $b_j\T J_jx$. A few such numbers tell something about $b_j$ only through $J_j$, and where $J_j$ is wrong, so is the reading. Noise hurts scores more as well, since the score of a small probe says little about directions (\cref{prop:noise}). \Cref{sec:info} shows what this means on the trackers.
+

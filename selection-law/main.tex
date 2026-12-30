@@ -1,0 +1,294 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{algorithm,algorithmic}
+\usepackage{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage{icml2027}
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage[capitalize,noabbrev]{cleveref}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem*{theoremstar}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}{Lemma}[section]
+\newcommand{\E}{\mathbb E}
+\newcommand{\hash}[1]{\texttt{#1}}
+\icmltitlerunning{A Counting Law for Best-of-$N$ Search}
+\begin{document}
+\twocolumn[
+  \icmltitle{How Many Random Draws Match One Informed Step?\\A Counting Law for Best-of-$N$ Search}
+  \begin{icmlauthorlist}
+    \icmlauthor{Anonymous Author}{anon}
+  \end{icmlauthorlist}
+  \icmlaffiliation{anon}{Anonymous Institution}
+  \icmlcorrespondingauthor{Anonymous Author}{anonymous@example.com}
+  \icmlkeywords{random search, best-of-N, Gaussian proposals, sample complexity}
+  \vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+Best-of-$N$ search draws $N$ candidates from a Gaussian proposal, scores them and keeps the best. How large must $N$ be to match one informed step, such as a gradient step? For convex quadratic costs we determine this number $N^*$ up to an absolute constant factor, the same for every dimension, covariance, optimum and target: $\ln N^*=I+\ln(1+\lambda)+O(1)$. Both $I$ and $\lambda$ follow from the target, the spectrum of the proposal and its alignment with the optimum, before anything is sampled. A formula without fitted parameters has error $O(1/(1+\lambda^2))$ in $\ln N^*$. In tests with rules fixed in advance, it predicts the count with a median error of $0.02$ bits on 1,184 synthetic problems and $0.09$ bits on 4,477 linear inverse problems with real images and counts between $2^6$ and $2^{15}$, where forecasts from the slope of the cost, or from its mean and variance, miss by $2.2$ and $3.7$. On 24 black-box test functions we fit a quadratic first, and most of the forecast's error is then the fit's: at $N=2^{10}$ the median error of the log gain is $0.03$ where the fit has $R^2\ge.95$ on its own samples and $0.37$ elsewhere.
+\end{abstract}
+
+\section{Introduction}
+Draw $N$ candidates from a Gaussian around the current solution, score them all, keep the best. This step appears in random search \citep{golovin2020gradientless,chayti2025stochastic} and in the search for good initial noise in diffusion models \citep{ma2025inference}. Evolution strategies \citep{salimans2017evolution,qiu2026evolution} and sampling-based control \citep{pan2026hybrid} use weighted averages of the draws in place of the best one. Best-of-$N$ needs only scores. The alternative is an informed step that uses the structure of the cost, for example a gradient step. This paper asks how many draws one informed step is worth.
+
+The usual answers are rough. If the cost is close to linear over the proposal, the best of $N$ draws gains about $\sqrt{2\ln N}$ times the slope of the cost, measured in standard deviations of the proposal \citep{piontkovskaia2026recoverable}. This ignores curvature, which matters once the target is a sizeable part of the way to the optimum. Work on particle filters shows that $N$ must grow exponentially with a variance \citep{bickel2008sharp,snyder2008obstacles}, but does not give the number for a given target. The dimension alone says little either. \Cref{fig:one} shows two Gaussian proposals with the same covariance spectrum in 12 dimensions, at the same distance from the optimum. Halving the cost of the centre takes about $2^{4.6}$ draws from one and $2^{24.2}$ from the other. Only the angle differs.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{fig/fig1.pdf}
+\caption{Same spectrum, different alignment. (a) Two proposals that differ by a rotation, drawn in two dimensions. (b) Mean cost of the best of $N$ draws for such a pair in 12 dimensions (numerical integration). Circles: \cref{thm:count}'s formula, $2^{4.5}$ and $2^{24.2}$ draws; integration gives $2^{4.6}$ and $2^{24.2}$.}
+\label{fig:one}
+\end{figure}
+
+We give the number for convex quadratic costs. Let $N^*$ be the smallest $N$ for which the expected cost of the best of $N$ draws reaches a target $t$.
+\begin{itemize}
+\item \textbf{A count with absolute constants} (\cref{thm:count}). $\ln N^*=I+\ln(1+\lambda)+O(1)$, where $I$ is the information needed to move the mean cost of the proposal to $t$ and $\lambda$ is the scaled spread of the cost after that move. The constant does not depend on dimension, spectrum, alignment or target. Along the way we bound the divergence of the returned draw from the proposal for \emph{every} rule that returns one of the draws.
+\item \textbf{A formula without fitted parameters}, $\ln N^*\approx I-\ln G(\lambda)-\gamma$, with a proven error of $O(1/(1+\lambda^2))$. The forecast we test is the larger of this and an exact lower bound, which keeps the error order. It costs two scalar root searches per target.
+\item \textbf{Scale and alignment} (\cref{cor:scale}): the smallest $I$ over all proposal scales, from one scalar root, and the range over which alignment alone moves it.
+\item \textbf{Forecasts tested under rules fixed in advance.} For three test families we fixed settings, error measures and pass lines before running the tests (\cref{tab:claims}). The forecast is accurate where the quadratic is given. Where it had to be fitted, most of the error was the fit's. We report what failed.
+\end{itemize}
+We do not claim a better search algorithm. Choosing between proposals by our law was no better than choosing by slope on black-box functions (\cref{sec:limits}). What the law adds is the \emph{size} of a difference, before any of the compared proposals is sampled.
+
+\section{How Many Draws Are Needed}
+\subsection{Setting}
+Let the cost be quadratic with a finite minimum, $c(x)=c_{\min}+|A(x-x^\star)|^2$, and let the candidates be independent draws from $P=\mathcal N(m,\Sigma)$. Write $D=c-c_{\min}$ and diagonalize $A\Sigma A^\top$. In its eigenbasis $A(x-x^\star)$ has independent coordinates $Y_i\sim\mathcal N(u_i,v_i)$ and
+\begin{equation}\label{eq:D}
+D=\sum_{i=1}^kY_i^2,\qquad \E_PD=\sum_i(u_i^2+v_i).
+\end{equation}
+Coordinates with $v_i=0$ add a constant to $D$. We subtract it from $D$ and from the target, which must exceed it to be reachable, and assume $k\ge1$ and $v_i>0$ from here on. The numbers $v_i$ are the \emph{spectrum} of the proposal as the cost sees it, and $u$ is the \emph{offset} of its centre from the optimum. How $|u|^2$ is spread over large and small $v_i$ is the \emph{alignment}. The target is a cost $t\in(0,\E_PD)$, for example the cost after one gradient step. For independent $X_i\sim P$ let
+\begin{equation}
+M(N)=\E\min_{i\le N}D(X_i)=\int_0^\infty P(D>y)^N\,dy,
+\end{equation}
+and let $N^*$ be the smallest integer with $M(N^*)\le t$. The integral makes sense for all real $N\ge1$. It is continuous and strictly decreasing, so it equals $t$ at exactly one real $N_0>1$, and $N^*=\lceil N_0\rceil$. Our tests compare with $N_0$. The rules we fixed did not say which count they meant, so \cref{app:integer} scores both.
+
+For $b>0$ let $q_i=1+2bv_i$ and let $P_b$ have density proportional to $e^{-bD}$ under $P$. This tilt keeps the $Y_i$ independent and Gaussian, with means $u_i/q_i$ and variances $v_i/q_i$. Let $\beta$ be the tilt that moves the mean cost to the target:
+\begin{equation}\label{eq:beta}
+\E_{P_\beta}D=\sum_i\Bigl(\frac{v_i}{q_i}+\frac{u_i^2}{q_i^2}\Bigr)=t .
+\end{equation}
+The left side decreases in $b$, so $\beta$ is a one-dimensional root. Define
+\begin{equation}\label{eq:I}
+\begin{aligned}
+I&=\frac12\sum_i\ln q_i+\beta\sum_i\frac{u_i^2}{q_i}-\beta t,\\
+\lambda^2&=\beta^2\sum_i\Bigl(\frac{2v_i^2}{q_i^2}+\frac{4u_i^2v_i}{q_i^3}\Bigr),
+\end{aligned}
+\end{equation}
+with $q_i$ taken at $b=\beta$. $I=\mathrm{KL}(P_\beta\|P)$ is the smallest divergence from $P$ of any distribution with mean cost at most $t$. $\lambda$ is $\beta$ times the standard deviation of $D$ under $P_\beta$. Let $\gamma=0.577\ldots$ be Euler's constant, $\Phi$ the standard normal distribution function and $G(\lambda)=e^{\lambda^2/2}\Phi(-\lambda)$.
+
+\subsection{Result}
+\begin{theorem}\label{thm:count}
+There is an absolute constant $C$ such that for every $k\ge1$, $u\in\mathbb R^k$, $v\in(0,\infty)^k$ and $t\in(0,\E_PD)$:
+\begin{enumerate}
+\item[(i)] if a rule returns one of $N$ draws, possibly at random and after looking at all of them, then the law $Q$ of the returned draw has $\mathrm{KL}(Q\|P)\le\ln N-1+1/N$, and if its mean cost is at most $t$, then $\ln N-1+1/N\ge I$;
+\item[(ii)] $\bigl|\ln N^*-I-\ln(1+\lambda)\bigr|\le C$;
+\item[(iii)] $\bigl|\ln N^*-[\,I-\ln G(\lambda)-\gamma\,]\bigr|\le C/(1+\lambda^2)$;
+\item[(iv)] $\lambda^2\le2I$.
+\end{enumerate}
+The lower bound $\ln N-1+1/N\ge I$ and parts (ii) and (iii) also hold for $N_0$ in place of $N$ or $N^*$.
+\end{theorem}
+
+\textbf{Reading it.} The exponent $I$ is the price of moving the mean cost to the target. The factor $1+\lambda$ is what independent draws pay on top; $\lambda$ is the spread of the cost under the shifted proposal, in units of $1/\beta$. Under the tilted distribution, only a fraction of order $1/(1+\lambda)$ of the mass lies within $1/\beta$ of the target, and draws far below the target are too rare to help. For large $\lambda$, $-\ln G(\lambda)=\ln(\lambda\sqrt{2\pi})+O(\lambda^{-2})$, so (iii) becomes
+\begin{equation}
+N^*\approx\sqrt{2\pi}\,e^{-\gamma}\,\lambda\,e^{I}\approx1.41\,\lambda\,e^{I}.
+\end{equation}
+By (iv) the prefactor is at most of order $\sqrt I$. Part (i) needs no constant, so it is a bound one can evaluate. It cannot be improved in general: for $k=2$, $u=0$ and $v_1=v_2$ the cost is exponential and best of $N$ attains it for every $N$. The divergence bound is known for best-of-$N$ \citep{beirami2025theoretical}. We extend it to every selection rule. For the mean cost no such rule can beat best-of-$N$, since no draw is better than the best, so $N^*$ is a lower bound for all of them.
+
+\textbf{Linear directions.} A direction in which the cost has slope but no curvature is the limit $v_i\to0$, $u_i\to\infty$ with $u_i^2v_i$ fixed. Because $C$ does not depend on the parameters, \cref{thm:count} carries over to every convex quadratic $c_0+g^\top z+\frac12z^\top Hz$ with $H\succeq0$ and $z$ standard Gaussian, with $I$ and $\lambda$ defined by the same tilt (\cref{app:linear}). For a purely linear cost, $I=\delta^2/2$ and $\lambda=\delta$, where $\delta$ is the distance from the mean cost to the target in standard deviations. Then (iii) reads $\ln N^*\approx-\ln\Phi(-\delta)-\gamma$, the count for the maximum of Gaussians. So the slope rule is the zero-curvature case of the law, up to the error in (iii).
+
+\textbf{Only for rules that return a draw.} The factor $e^I$ is the price of returning one of the draws. A rule that combines draws is not bound by it. For example, noise-free scores of $\frac12(d+1)(d+2)$ draws in general position determine a quadratic in $d$ dimensions, and with it the optimum. That relies on the cost being close to a quadratic over the whole proposal, which best-of-$N$ itself does not need.
+
+\textbf{Size of the constant.} Our proof does not optimize $C$, and the value it gives is far too large to be of use at the $\lambda$ of our tests ($0.5$ to $15$). That the formula is accurate there is a measurement: on the 1,184 problems of \cref{sec:math}, $\ln N_0-I-\ln(1+\lambda)$ lies between $0.08$ and $0.40$, and the remainder of (iii) times $1+\lambda^2$ between $-0.10$ and $0.55$ (counts recomputed on a finer grid; up to $1.12$ in the original run, \cref{app:rules-math}). A formal expansion gives the leading remainder as $c/\lambda^2$ with an explicit $c$, equal to $\pi^2/12$ for linear costs (\cref{app:leading}). So the order in (iii) is the right one.
+
+\begin{corollary}[scale and alignment]\label{cor:scale}
+Let $v=\sigma^2p$ with $p_1\ge\dots\ge p_k>0$, $u\ne0$ and $t=\eta|u|^2$, $0<\eta<1$. Let $w>0$ solve $\sum_iu_i^2/(1+wp_i)=\eta|u|^2$. Then
+\begin{equation}\label{eq:Istar}
+\min_{\sigma>0}I=\tfrac12\sum_i\ln(1+wp_i),
+\end{equation}
+attained only at $\sigma_*^2=\sum_i\frac{wp_iu_i^2}{(1+wp_i)^2}\big/\sum_i\frac{p_i}{1+wp_i}$, where $\lambda^2\le\frac32k$. Moreover $\rho/p_1\le w\le\rho/p_k$ with $\rho=1/\eta-1$, and the ends are reached when all of $u$ lies along the largest or the smallest $p_i$.
+\end{corollary}
+The scale $\sigma_*$ minimizes $I$. It need not minimize the count itself, but it comes close: by (i), (ii) and the bound on $\lambda$, $\ln N^*$ at $\sigma_*$ equals \eqref{eq:Istar} up to $\frac12\ln k+C$, whatever the condition number, and it exceeds the smallest $\ln N^*$ over all scales by at most as much. For a flat spectrum $wp_i=\rho$, and $N^*$ at $\sigma_*$ is $\eta^{-k/2}$ up to a factor of order at most $\sqrt k$. For other spectra the same offset energy and the same target cost between $\frac12\sum_i\ln(1+\rho p_i/p_1)$ and $\frac12\sum_i\ln(1+\rho p_i/p_k)$ nats, depending on alignment alone. If $m$ variances equal $p_1$ and the other $k-m$ equal $p_1/\kappa$ with $\kappa$ large, the first is about $\frac m2\ln(1+\rho)$ and the second about $\frac{k-m}2\ln(1+\rho)+\frac m2\ln(\rho\kappa)$.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{fig/fig5.pdf}
+\caption{Count against proposal scale for one spectrum in 12 dimensions and three alignments, target $\eta=\frac12$. Lines: law. Dots: numerical integration. Bars: $\min_\sigma I$ from \eqref{eq:Istar}, placed at $\sigma_*$.}
+\label{fig:scale}
+\end{figure}
+\Cref{fig:scale} shows one spectrum in 12 dimensions. At $\sigma_*$ the three alignments need $2^{3.5}$, $2^{9.1}$ and $2^{19.3}$ draws, within $0.005$ bits of the smallest count over all scales. A wrong scale costs less than a wrong direction here: a factor of two in $\sigma$ either way costs 1.7 to 5.4 bits, while the direction costs up to 16.
+
+\subsection{Why It Holds}
+The full proof is in \cref{app:proof}. It has three steps.
+
+\textbf{A uniform lower tail.} Undoing the tilt gives, with $s^2$ the variance of $D$ under $P_\beta$,
+\begin{equation}
+P(D\le t)=e^{-I}\,\E_{P_\beta}\bigl[e^{\beta(D-t)}\mathbf 1\{D\le t\}\bigr].
+\end{equation}
+If $(D-t)/s$ were standard normal under $P_\beta$, the expectation would be $G(\lambda)$. We show that for one absolute constant
+\begin{equation}\label{eq:tail}
+\bigl|\ln P(D\le t)+I-\ln G(\lambda)\bigr|\le\frac{C}{1+\lambda^2}
+\end{equation}
+for all $k$, $u$, $v$ and $t$, also when one coordinate carries almost all the variance and $D$ is far from normal. Two facts make this work. The cumulants of $D$ under $P_\beta$ satisfy $\kappa_m\le\frac{m!}2\beta^{2-m}s^2$, so the correction to the normal shape is small when $\lambda$ is large. And the characteristic function of $(D-t)/s$ is at most $\exp\bigl(-\frac{\theta^2}{2(1+\theta^2/\lambda^2)}\bigr)$ and also decays like a power of $\theta$, for every rank. So a direct Fourier inversion converges and loses nothing at high frequencies. Expansions like \eqref{eq:tail} for a fixed spectrum are classical (\cref{sec:related}). The count needs the uniform version.
+
+\textbf{From a probability to an expected minimum.} $\E\min_iD(X_i)\le t$ also depends on the distribution of $D$ above $t$. Move the target from $t$ upwards. Along this path
+\begin{equation}
+\frac{d\lambda^2}{dI}=2-\frac{\beta\kappa_3}{s^2}\in[-1,2),
+\end{equation}
+so $\lambda$ changes slowly while $e^{-I}$ changes fast. It follows that $\E(\min_iD(X_i)-t)^+$ is at most of order $\min(s,1/\beta)$ once $N$ is a constant multiple of $(1+\lambda)e^{I}$, and with \eqref{eq:tail} this gives the upper half of (ii). For the lower half, the returned draw has a density of at most $N$ with respect to $P$. If its mean cost is at most $t$, then $1\le N\,\E_P[(1-\beta(D-t))^+]$, and the right side is of order $Ne^{-I}/(1+\lambda)$.
+
+\textbf{The constant term.} Near the target $P(D\le t+r/\beta)\approx P(D\le t)\,e^{r}$. So $\beta(\min_iD(X_i)-t)$ is close to a Gumbel variable with mean $-\ln\bigl(N\,P(D\le t)\bigr)-\gamma$. Setting this mean to zero gives (iii).
+
+\section{Forecasting the Count}\label{sec:forecast}
+\textbf{The law.} The forecast we test is the larger of the formula in (iii) and the bound (i),
+\begin{equation}\label{eq:law}
+\ln\widehat N=\max\{\ell(I),\ I-\ln G(\lambda)-\gamma\},
+\end{equation}
+where $\ell-1+e^{-\ell}=I$. Since $\ln N_0\ge\ell(I)$ by (i), taking the maximum never increases the error, so (iii) holds for $\ln\widehat N$ as well. The maximum matters only for small $\lambda$: $\ell(I)$ was the larger one in 219 of 1,184 controlled problems, all with $\lambda<1.5$, and in 4 of 4,477 inverse problems. \Cref{alg:law} is the whole computation. Nothing is fitted or sampled. We state counts and errors in bits, $\log_2N$. One bit is a factor of two in $N$. In all tests the count we compare with is the real-valued $N_0$. We scored all rules again with the integer $N^*$ (\cref{app:integer}). Only lines that limit the largest error over small problems then fail, all at counts of at most four draws.
+
+\begin{algorithm}[t]
+\caption{Forecast of $\log_2N_0$}\label{alg:law}
+\begin{algorithmic}[1]
+\STATE \textbf{Input:} offset $u$, spectrum $v$, target $t<\sum_i(u_i^2+v_i)$
+\STATE Find $\beta>0$ with $\sum_i\bigl(v_i/q_i+u_i^2/q_i^2\bigr)=t$, $q_i=1+2\beta v_i$
+\STATE $I\gets\frac12\sum_i\ln q_i+\beta\sum_iu_i^2/q_i-\beta t$
+\STATE $\lambda\gets\beta\bigl[\sum_i(2v_i^2/q_i^2+4u_i^2v_i/q_i^3)\bigr]^{1/2}$
+\STATE Find $\ell\ge0$ with $\ell-1+e^{-\ell}=I$
+\STATE \textbf{return} $\max\{\ell,\ I-\lambda^2/2-\ln\Phi(-\lambda)-\gamma\}/\ln2$ \quad ($\ln\Phi$ by a log-scale routine)
+\end{algorithmic}
+\end{algorithm}
+\textbf{Where $u$ and $v$ come from.} If the quadratic is known, they come from one eigendecomposition of the cost and the proposal covariance. This is the case in \cref{sec:math,sec:inverse}. If it is not, a quadratic has to be fitted, as in \cref{sec:bbob}. That costs samples, there $2(d+1)(d+2)$ of them, or 924 for $d=20$. In general that pays only if one fit serves many targets or proposals. A fitted quadratic can have negative curvature. The same tilt then exists for small $b$ only, and we use the same formula there (\cref{app:general}), without the theorem behind it.
+
+\textbf{Why not compute the count numerically?} When the quadratic is known, the distribution of $D$ can be computed by inverting its characteristic function \citep{imhof1961computing}, and $N_0$ by integrating once more. We use this as the reference (\cref{app:truth}). It gives one number at a time and does not say what that number depends on. The law does, with an error order that holds for all parameters, at the price of two root searches.
+
+\textbf{Forecasts to compare with.} \emph{Mean and variance} replaces $D$ by a Gaussian with the same mean and variance and uses the exact expected minimum of $N$ Gaussians. \emph{Slope only} keeps the mean and only the part $4\sum u_i^2v_i$ of the variance that comes from the slope of the cost at the centre of the proposal. It is the exact rule for linear costs. \emph{Lower bound} is $\ell(I)$. We also report \emph{1,024 pilot samples}, a generalized Pareto fit to the lowest fifth of 1,024 scores drawn from the same proposal. It is a reference, not a forecast in our sense, because it samples the proposal.
+
+\textbf{Kinds of statement.} We keep four kinds apart (\cref{tab:claims}). A \emph{bound} is proved. A \emph{forecast} was computed by a formula and scored under a rule that we fixed before the test. A \emph{model fit} uses data from the problem, and a forecast on top of it inherits its errors. An \emph{explanation after the fact} was not tested separately, and we label it as such in the text. For every test we wrote the settings, error measures and pass lines, recorded SHA-256 hashes, and then ran the test. The hashes were kept on our own machine, not with a third party. Two scoring scripts were not covered: that of the controlled test was missing from its list, and that of the black-box test was written after most outputs. \Cref{app:rules} gives the rules and the hashes. Code, rule files and test outputs are in the supplementary material.
+
+\begin{table*}[t]
+\caption{Main claims, their kind and their test. The rule files and hashes are in \cref{app:rules}. ``Slope'' and ``mean/var.'' are the two forecasts of \cref{sec:forecast}. Counts are the real-valued $N_0$; with the integer $N^*$ the lines on the largest error in M2, M4 and M6 fail at counts of at most four draws (\cref{app:integer}). The split by dimension in B4 was made after the test.}
+\label{tab:claims}
+\centering\small
+\begin{tabular}{@{}p{.36\textwidth}p{.13\textwidth}p{.09\textwidth}p{.35\textwidth}@{}}
+\toprule
+Claim & Kind & Rule & Result \\
+\midrule
+\Cref{thm:count,cor:scale} & bound & -- & proved for convex quadratic costs (\cref{app:proof}) \\
+Gap between count and bound (i) & forecast & M4 & pass, 1,184 problems \\
+Count, quadratic known & forecast & M2, M3 & pass: median error 0.018, largest 0.141 bits \\
+Different alignment, same multiple of $\sigma_*$ & forecast & M5 & pass: mean error 0.022 bits, 2,343 pairs \\
+Different alignment, same proposal & forecast & M6 & pass: mean error 0.025 bits, 1,702 pairs \\
+Count from $2^6$ to $2^{15}$, real images & forecast & L1, L2 & pass: 0.088 bits (slope 2.24, mean/var.\ 3.68) \\
+Same proposal, different image & forecast & L3 & pass: 0.036 bits, 15,124 pairs \\
+Gain of proposals not sampled & fit + forecast & B1--B3 & pass where $R^2\ge.95$ \\
+Which proposal is better & fit + forecast & B4 & pooled pass (96.8\%), 5-D alone \textbf{fails} (94.6\%) \\
+Errors are larger where $R^2$ is low & fit + forecast & B5 & pass: median 12.9 times larger below $.95$ \\
+Diffusion noise search & model fit & G1 & \textbf{fails}: $R^2\le.74$ at all scales, stopped \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Tests}
+\subsection{Controlled Problems}\label{sec:math}
+\begin{table}[t]
+\caption{Median absolute errors. Controlled and inverse problems: bits of $N$. Black-box functions: log gain at $N=2^{10}$ where $R^2\ge.95$. ``Difference'' is the error of the predicted difference between two problems. In the controlled (M6) and inverse problems the two share the proposal. In the black-box functions they share its spectrum, and the unit is the gain of the isotropic proposal. $^*$Samples the proposal.}
+\label{tab:errors}
+\centering\footnotesize\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+& Law & Lower & Slope & Mean/ & Pilot \\[-1pt]
+& & bound & only & var. & samples$^*$ \\ \midrule
+Controlled & \textbf{0.018} & 0.89 & 14.9 & 17.0 & -- \\
+\quad difference & \textbf{0.012} & 0.26 & 15.1 & 7.88 & -- \\
+Inverse & \textbf{0.088} & 0.57 & 2.24 & 3.68 & 1.09 \\
+\quad difference & \textbf{0.036} & 0.11 & 0.60 & 0.76 & 2.25 \\
+Black-box & \textbf{0.029} & -- & 0.232 & 0.302 & 0.073 \\
+\quad difference & \textbf{0.033} & -- & 0.127 & 0.145 & 0.080 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{fig/fig2.pdf}
+\caption{Controlled problems. (a) Predicted against reference counts for 1,184 problems. (b) Remainder of formula (iii); the dashed lines are $\pm0.6/(1+\lambda^2)$, drawn for scale. (c) Test M6: 1,702 pairs with the same proposal, offset energy and target that differ only in alignment (predictions clipped at $\pm400$).}
+\label{fig:math}
+\end{figure*}
+The test set has 1,200 problems with $k\in\{3,12,48,100\}$, five spectra (exponential, two-level, Wishart, power law, log-uniform over three decades), five alignments, three targets and scales from $\frac18$ to $8$ times the $\sigma_*^2$ of each alignment. The formula was derived before, and four of the spectra had not been used when we explored it. Reference counts come from contour integrals (\cref{app:truth}). The rule keeps problems with counts between $2^1$ and $2^{400}$. That leaves 1,184; the other 16 need more.
+
+All five lines passed. No count is below bound (i) (M1, a check of the code), and none exceeds it by more than $\frac12\log_2(1+\lambda^2)+0.3$ bits, a line we had set from design runs (M4). The law has a median error of $0.018$ bits and a largest error of $0.141$ (\cref{fig:math}a). Median errors are $0.89$ for the lower bound, $14.9$ for slope only and $17.0$ for mean and variance. The law was closer than these two and a rule that uses only the dimension in 99.4\% of the problems with counts of at least $2^3$. \Cref{fig:math}b shows the remainder shrinking as (iii) requires. Against the integer $N^*$ the median error is $0.023$ and the largest $0.55$. The ten problems with an error above $0.35$, the pass line, all need at most four draws.
+
+A comparison after the test shows what each ingredient does (\cref{app:ablation}). The exponent $I$ alone misses by $2.3$ bits in the median. The usual inversion $N=1/P(D\le t)$ misses by $0.8$ with the approximation we use for the probability and by $0.7$ with the exact one. The term $\gamma$, which turns a probability into an expected minimum, removes most of this.
+
+\textbf{Alignment.} Rule M5 compares alignments at the same multiple of their own $\sigma_*$: in 2,343 pairs the mean error of the predicted difference is $0.022$ bits. In such a pair the two proposals still differ by a scalar. We therefore added a test M6 with its own rule, hashes and seed, in which five alignments share one proposal. In its 1,702 pairs the counts typically differ by $10$ bits. The law predicts the difference with a mean error of $0.025$ bits and names the harder problem in all 1,531 pairs that differ by more than half a bit (\cref{fig:math}c). Slope only names it in 94.8\%, mean and variance in 95.0\%, and both miss the size by many bits (\cref{tab:errors}).
+
+\subsection{Linear Inverse Problems with Real Images}\label{sec:inverse}
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{fig/fig3.pdf}
+\caption{Linear inverse problems. (a) Predicted against measured counts for the 4,477 settings in the measurable range. (b) Median error by measurement operator. (c) Pairs that use the same proposal and differ only in the observed image (4,000 of 15,124 pairs drawn).}
+\label{fig:inverse}
+\end{figure*}
+Here $y=Ax+\text{noise}$, the proposal is a Gaussian image prior $x\sim\mathcal N(\mu,sC)$ and the cost is the data misfit $|Ax-y|^2$. The target is the misfit after one gradient step preconditioned by the prior, taken at 5\% to 100\% of its exact line-search length. So the question is how many prior samples match one informed step. The cost is exactly quadratic, and $u$ and $v$ follow from $A$, the prior and $y$. The part of the misfit that the prior cannot change, up to a relative eigenvalue cutoff of $10^{-7}$, is subtracted from cost and target. The true image is not needed.
+
+The test used data and operators we had not looked at before: Fashion-MNIST \citep{xiao2017fashion}, CIFAR-10 in grey \citep{krizhevsky2009learning} and CT slices from OrganAMNIST \citep{yang2023medmnist}; motion blur, 4-fold downsampling, partial Fourier sampling and 64 random projections; white, Mat\'ern and data covariances at four scales; two noise levels; 12 test images each. The number $k$ of directions runs from 49 to 756. Reference counts come from $2^{21}$ draws per setting (median standard error 0.03 bits). Contour integrals on 396 of the scored settings, with all values of $k$, show no bias in them (\cref{app:truth}). The full grid has 20,736 settings. In 10,340 of them the best of $2^{15}$ draws reaches the target, and 4,477 of these have counts between $2^6$ and $2^{15}$, the range fixed in the rule.
+
+All three lines passed with margin. The law has a median error of $0.088$ bits and a 95th percentile of $0.172$ (\cref{fig:inverse}a). Slope only misses by $2.24$ bits, mean and variance by $3.68$, and 1,024 pilot samples by $1.09$. In terms of $N$, the median misses are factors of $1.06$, $4.7$, $12.8$ and $2.1$. The law's median error lies between $0.084$ and $0.097$ in every group by operator, prior, data set, scale and step length, while that of slope only varies by up to a factor of twelve (\cref{fig:inverse}b, \cref{tab:inverse}). In the 5,863 settings with counts below $2^6$, outside the rule, the law's median error is $0.11$ bits, against $0.20$ for slope only. In 15,124 pairs with an identical proposal and a different observed image, counts differ by up to 9 bits. The law predicts the difference with a median error of $0.036$ bits (\cref{fig:inverse}c). No setting fell below bound (i) by more than three standard errors. After the test we added two stronger analytic forecasts (\cref{app:extra}). A shifted gamma distribution with the first three moments of $D$ beats the law at the shortest step ($0.04$ against $0.10$ bits) and fails at long ones: over all settings its median error is $0.55$ bits, and it calls 24\% of these reachable targets unreachable.
+
+Two results had no pass line but were to be reported. First, the law named the harder of two images in all 9,915 pairs that differ by more than one bit, against 86.9\% for slope only and 85.0\% for mean and variance. In our design runs, on handwritten digits and two photographs, slope only had reached 98.5\%, so its accuracy depends on the problems. Second, the law's errors are mostly of one sign: it is low by $0.086$ bits in the median. The leading remainder of (iii) explains the sign and most of the size, and adding it would lower the median error to $0.034$ bits (\cref{app:leading}). We derived it after the test, so this is an explanation, not a forecast.
+
+\textbf{What one step is worth.} After the test we also computed the forecast for all 20,736 settings. Over the grid, the median forecast is $2^{3.3}$ draws to match 5\% of the step, $2^{8.4}$ for 20\%, $2^{17.4}$ for 40\% and $2^{46}$ for the full step. In 288 settings with a white prior the full step reaches the smallest possible misfit, and no finite number of draws does. On this grid a short step is worth a handful of draws, and a full one is out of reach of any budget in most settings. The forecast can be checked against what happened: of the 10,396 settings in which $2^{15}$ draws did not reach the target, the law puts 99.5\% above $2^{15}$, and of those that did reach it 99.8\% at or below. Slope only would have put 21\% of the missed targets within reach of $2^{15}$ draws, and mean and variance 27\%. This analysis had no rule fixed in advance.
+
+\subsection{Black-Box Functions}\label{sec:bbob}
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{fig/fig4.pdf}
+\caption{Black-box functions. Median error of predicted gains at $N=2^{10}$ against the $R^2$ of the quadratic fit on its own samples, for four proposals that were not used in the fit. The dotted line marks the threshold fixed in the rule. The dashed curve samples the proposal itself.}
+\label{fig:bbob}
+\end{figure}
+The theorem covers quadratic costs. To see how far a local quadratic carries it, we took all 24 functions of the COCO/BBOB suite \citep{hansen2021coco,denobel2024iohexperimenter} in 5, 10 and 20 dimensions. At a random point and at each of four scales we draw $4q$ isotropic samples, where $q=\frac12(d+1)(d+2)$ is the number of coefficients of a quadratic, fit the quadratic by least squares and feed it to the law. Three proposals share spectrum and energy, with the longest axis along the model's step, at random, or the shortest axis along that step. A fourth lies in a random subspace (\cref{app:bbob}). For each we predict the gain of the best of $N$ over the mean candidate, by reading the law at fixed $N$. None of the four has been sampled at that point. The reference uses $2^{18}$ separate draws.
+
+The fit has $R^2\ge.95$ on its own samples in 1,132 of 1,920 cells. There the median error of the log gain is $0.029$ at $N=2^{10}$ and $0.060$ at $2^{17}$, against $0.232$ and $0.333$ for slope only and $0.302$ and $0.423$ for mean and variance, all from the same fit. For pairs that differ only in direction the error of the difference is $0.033$, against $0.127$ and $0.145$. Below $R^2=.95$ the law's error rises to $0.370$ (\cref{fig:bbob}). All five lines passed on the pooled results. By dimension, a split made after the test, one line fails: at 5 dimensions the law gets the direction right in 94.6\% of the pairs, under the 95\% line.
+
+\textbf{Where the error comes from} (after the test, \cref{app:bbob}). We sampled best of $N$ on the fitted quadratics themselves. At $2^{10}$ and $R^2\ge.95$ the law misses their gain by $0.003$ in the median, although two thirds of these fits have negative curvature in some direction and are outside the theorem. The fitted quadratic misses the gain of the true function by $0.028$. In each of the cells where the law is off by more than $0.1$, the fit's part of the error is the larger one. So on this suite the fit dominates the error, and a simpler forecast from the same fit, a shifted gamma distribution with three moments, does nearly as well ($0.046$ against $0.029$). It also follows that sampling the fitted quadratic, which costs no evaluations of the function, forecasts as well as the law. The law replaces that simulation by a formula.
+
+$R^2$ sorts cells but guarantees nothing for a single one: errors above $0.2$ occur in 13\% of the cells with $R^2\ge.95$ and in 71\% of the others. $R^2$ describes typical samples, while best-of-$N$ depends on rare ones, and the median error doubles from $2^{10}$ to $2^{17}$. We did not test $R^2$ as a guide elsewhere.
+
+\section{Where the Law Does Not Help}\label{sec:limits}
+\textbf{It is not a better search algorithm.} We let each forecast choose one of five proposals (the four and the isotropic one) and a scale for the 120 test problems. With $N=2^{10}$, the law's choices reached on average 92.2\% of the best available gain, slope only 95.0\%, and simply taking the proposal with the lowest pilot score 97.2\%. Restricted to scales with $R^2\ge.95$ the numbers are 96.7\%, 97.4\% and 99.0\%.
+
+\textbf{It does not beat slope at saying which proposal is better} on black-box functions: 96.8\% against 97.0\% where $R^2\ge.95$, and 77.3\% against 86.4\% below. A likely reason, which we did not test, is that at a fixed spectrum more slope usually means fewer draws. What slope gets wrong is how many fewer. In the controlled and the inverse problems the law did rank better.
+
+\textbf{A poor quadratic misleads it.} Below $R^2=.8$, a range the rule did not single out, even mean and variance is closer ($0.319$ against $0.396$). If the proposal can be sampled, extrapolating from its own scores is far better there ($0.063$).
+
+\textbf{One planned application stopped at the gate.} We wanted to forecast local search over the initial noise of a one-step image generator \citep{sauer2023adversarial} scored by a reward model \citep{xu2023imagereward}, in 12 random directions around a noise sample. Before spending a test on it we fixed a gate: at some scale, at least two of three prompts must have a quadratic fit with $R^2\ge.95$. None did at any of four scales. The best fit had $R^2=.74$, and $.60$ on held-out samples (\cref{app:gate}). So we stopped, and we do not know how the forecast would have done there. This says nothing about methods such as ReNO \citep{eyring2024reno}, which follow the gradient of the reward over many steps.
+
+\textbf{Scope of the theorem.} It needs a convex quadratic cost, a Gaussian proposal, draws that are independent and not adapted, noise-free scores and a target for the \emph{expected} best cost. With several rounds of sampling it describes one round.
+
+\section{Related Work}\label{sec:related}
+\textbf{Collapse of importance sampling.} \citet{bickel2008sharp} and \citet{snyder2008obstacles} show that particle weights collapse onto one particle unless $\ln N$ is large compared with the variance of the log-likelihood, and connect this to an effective dimension. \citet{agapiou2017importance} bound the error of importance sampling by a second moment $\rho/N$ and study when $\rho$ is finite in linear inverse problems. \citet{chatterjee2018sample} show that about $e^{\mathrm{KL}}$ samples are needed and suffice. These papers estimate an integral. We count draws until one of them is good enough, which has a different prefactor.
+
+\textbf{Lower tails and codebooks.} The probability that a Gaussian vector falls in a small ball, centred at its mean or not, is classical. \citet{lifshits1997lower} gives leading terms and \citet{rozovsky2009gaussian} a full expansion through the same tilt, with an error that depends on ratios of the three largest variances and is empty when fewer than three are positive. \citet{nazarov2023small} survey the area, and \citet{zhang2020nonasymptotic} give bounds with unspecified constants in the exponent. Our expansion of $P(D\le t)$ is of this kind, and for large $\lambda$ it can probably be derived from Rozovsky's (\cref{app:proof}). We do not claim it as the contribution. The new part is the step to the count: an expected minimum depends on the cost distribution above the target as well, and we control it with one constant for every rank, spectrum and offset. In rate--distortion theory, best-of-$N$ is a random codebook with $N$ words, and $I$ is its rate. \citet{elkayam2020one} express the exact mean distortion of a random code through the distribution of the distortion, the integral we start from, and derive bounds on the rate; they do not evaluate it for Gaussian vectors. For memoryless codebooks the probability of a distortion ball has the correction $\frac12\ln n+O(1)$ in the block length $n$ \citep{dembo2002source}. \citet{zhou2019refined} derive second-order rates for Gaussian codebooks with equal variances as the block length grows; see also \citet{kostina2012fixed}. We allow any variances and offsets at finite $k$. For sums of identically distributed variables the prefactor goes back to \citet{bahadur1960deviations}, and \citet{durrett1979maxima} finds the same logarithmic term and Gumbel limit.
+
+\textbf{Selection rules.} \citet{beirami2025theoretical} bound the divergence of best-of-$N$ by $\ln N-1+1/N$, the left side of (i). \citet{flamich2025data} and \citet{block2023sample} study how many draws a selection rule needs to follow a target \emph{distribution} exactly or approximately. Reaching a mean cost is a weaker demand and can take far fewer draws. In language-model alignment, best of $N$ has been compared with the exponential tilt of divergence $\ln N$. \citet{yang2024asymptotics} show that the two agree per symbol for long memoryless sequences, and \citet{mroueh2024information} bounds their divergence for bounded rewards. This is the exponent $I$. We add the prefactor and the constant, for Gaussian quadratics of any shape.
+
+\textbf{Evolution strategies.} Their theory computes the expected gain of one generation \citep{beyer2001theory}. \citet{akimoto2020quality} derive it on general convex quadratics for weighted recombination, with best-of-$N$ as a special case. Their formula adds the curvature along the gradient to slope only, and is accurate when the step is small or no direction dominates, for a population that is not too large. We ask for the count, which may be exponentially large, with an error that holds for all parameters.
+
+\textbf{Random search.} \citet{golovin2020gradientless} and \citet{chayti2025stochastic} prove convergence rates of random search over many steps. \citet{meunier2020variance} find the order of the best scale and of the gain, $\ln N/d$, for one round of isotropic draws when the optimum is itself Gaussian and $d\to\infty$. \citet{nesterov2017random} bound methods that estimate the gradient from random directions, which use the draws in combination. \citet{chouza2018gradient} compare one gradient step with random tries on Gaussian random fields. \citet{pan2026hybrid} show that sampling-based control needs a number of samples exponential in the horizon for unstable systems, and derive the best covariance for a proposal centred at the optimum. That setting has no offset, hence no alignment term.
+
+\section{Conclusion}
+For a convex quadratic cost and a Gaussian proposal, the number of draws that match one informed step can be written down before sampling. Up to the proven error two scalars decide it: $I$, the information needed to move the mean cost to the target, and $\lambda$, which sets the prefactor. Both depend on how the offset is spread over the spectrum, so equal dimension or equal spectrum does not mean equal cost. Beyond quadratics the forecast is limited by a local fit. On our test functions a high $R^2$ usually, not always, went with small errors. Open questions are the best constant $C$, quadratics with negative curvature, several rounds with an adapted proposal, and noisy scores.
+
+\section*{Impact Statement}
+This paper presents work whose goal is to advance the understanding of random search in machine learning. The formula can help to avoid sampling runs that cannot reach their target, and so save computation. We see no other societal consequences that must be highlighted here.
+
+\section*{AI Disclosure Statement}
+Generative AI models were used throughout this work and contributed to its substance. Under the authors' direction, language models derived and wrote the proofs of \cref{thm:count,cor:scale}, wrote the experiment code, ran the experiments, searched the literature and drafted the text and figures. Two language models from different providers, in sessions without access to the derivation, checked the proof step by step, and both proved parts (i)--(iii) again from the statement alone. The simplified form of one lemma (\cref{lem:excess}) came from such a review of an earlier version. The authors chose the question, the test families and the limits on the claims, and take full responsibility for the content.
+
+\bibliography{refs}
+\bibliographystyle{icml2027}
+
+\newpage
+\appendix
+\onecolumn
+\section{Proof of \cref{thm:count,cor:scale}}\label{app:proof}
+\input{proof}
+\input{app_rules}
+\end{document}

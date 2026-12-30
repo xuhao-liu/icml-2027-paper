@@ -1,0 +1,58 @@
+\section{The Second Blind Test}
+\label{app:second}
+The second version of the editor (\cref{app:impl}) tried one candidate per round for the first time. Its blind test used 60 motions of 30\,s from HumanTracker, drawn like those of the third test, and three changed robots, P4 to P6. This section reports it as it was written before the third test. \emph{Ours} is the second version here, and the judge used 16 replays per command.
+
+\begin{table}[ht]
+\caption{\textbf{Second blind test}, second version of the editor, geometric means over 60 motions. Steps are simulator steps per window including all final stages; falls in percent of the judging replays.}
+\label{tab:main2}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& \multicolumn{4}{c}{HoloMotion} & \multicolumn{4}{c}{Humanoid-GPT}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+& steps & global (cm) & local (cm) & falls & steps & global (cm) & local (cm) & falls\\
+\midrule
+\SecMainRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\SecBlindText{}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=.49\columnwidth]{fig/budget9.pdf}\hfill\includegraphics[width=.49\columnwidth]{fig/drift9.pdf}
+\caption{\textbf{Second blind test.} Left: error against simulator steps, with 90\% bootstrap bands over motions. Right: error over time, median and quartiles over motions.}
+\label{fig:budget2}\label{fig:drift2}
+\end{figure}
+
+\SecBlindTwo{}
+
+\begin{table}[ht]
+\caption{\textbf{Ablations of the second version} with 20 replays and \textbf{training data of its response} (left), and \textbf{changed robots} with eight executions (right; global error). Global (g) and local (l) error in cm on the motions of the second test. \SecSeedText{}}
+\label{tab:abl2}\label{tab:data2}\label{tab:plant2}
+\centering\footnotesize\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}[t]{@{}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{HoloMotion} & \multicolumn{2}{c}{Hum.-GPT}\\
+& g & l & g & l\\
+\midrule
+\SecAblRows
+\midrule
+\SecDataRows
+\bottomrule
+\end{tabular}\hfill
+\begin{tabular}[t]{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{HoloMotion} & \multicolumn{3}{c}{Humanoid-GPT}\\
+& P4 & P5 & P6 & P4 & P5 & P6\\
+\midrule
+\SecPlantRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Ablations.} \SecAblText{}
+
+\emph{Offline data.} \SecOfflineText{}
+
+\emph{Changed robots.} \SecPlantText{}

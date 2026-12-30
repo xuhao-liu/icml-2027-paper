@@ -1,0 +1,189 @@
+% Self-contained proof of the counting theorem. Labels: thm:count (main), eq:setting.
+\subsection{Notation and statement}
+Under $P$ the variables $Y_1,\dots,Y_k$ are independent, $Y_i\sim\mathcal N(u_i,v_i)$ with $v_i>0$, and $D=\sum_iY_i^2$. Let $F(y)=P(D\le y)$ and $Z(b)=\E_Pe^{-bD}$. For $b\ge0$ let $P_b$ have density $e^{-bD}/Z(b)$ with respect to $P$, and write
+\begin{equation}\label{eq:path}
+y(b)=\E_{P_b}D,\quad s^2(b)=\mathrm{Var}_{P_b}(D),\quad I(b)=-b\,y(b)-\ln Z(b),\quad \lambda(b)=b\,s(b).
+\end{equation}
+Since $y'(b)=-s^2(b)<0$, $y(0)=\E_PD$ and $y(b)\to0$, every target $t\in(0,\E_PD)$ equals $y(\beta)$ for exactly one $\beta>0$. We write $I,s,\lambda$ for the values at $\beta$, and also $b(y),s(y),I(y),\lambda(y)$ for the values at the $b$ with $y(b)=y$. For real $N\ge1$ let $M(N)=\int_0^\infty(1-F(y))^Ndy$. For integer $N$ this is $\E\min_{i\le N}D(X_i)$ for independent draws $X_i\sim P$. The integrand is at most $1-F$, which is integrable, so $M$ is continuous by dominated convergence. It decreases strictly from $M(1)=\E_PD$ to $0$, because $0<F(y)<1$ for $y>0$. So $M(N_0)=t$ for exactly one real $N_0>1$, and the smallest integer $N$ with $M(N)\le t$ is $N^*=\lceil N_0\rceil$. Let $\Phi$ be the standard normal distribution function, $\gamma=0.5772\ldots$ Euler's constant, and
+\begin{equation}
+G(\lambda)=e^{\lambda^2/2}\,\Phi(-\lambda)=\E\bigl[e^{\lambda\xi}\mathbf 1\{\xi\le0\}\bigr],\qquad\xi\sim\mathcal N(0,1).
+\end{equation}
+\begin{theoremstar}[\cref{thm:count,cor:scale}, restated]
+There is an absolute constant $C$ such that for all $k\ge1$, $u\in\mathbb R^k$, $v\in(0,\infty)^k$ and $0<t<\E_PD$:
+\begin{enumerate}
+\item[(i)] if a rule returns one of $N$ draws, possibly at random and possibly after looking at all of them, then the law $Q$ of the returned draw has $\mathrm{KL}(Q\|P)\le\ln N-1+1/N$, and if its mean cost is at most $t$, then $\ln N-1+1/N\ge I$;
+\item[(ii)] $\bigl|\ln N^*-I-\ln(1+\lambda)\bigr|\le C$;
+\item[(iii)] $\bigl|\ln N^*-\bigl[I-\ln G(\lambda)-\gamma\bigr]\bigr|\le C/(1+\lambda^2)$;
+\item[(iv)] $\lambda^2\le2I$;
+\item[(v)] (\cref{cor:scale}) if $v=\sigma^2p$ with $p_1\ge\dots\ge p_k>0$, $u\ne0$ and $t=\eta|u|^2$ with $0<\eta<1$, then $I$ as a function of $\sigma$ is smallest exactly at
+\begin{equation}
+\sigma_*^2=\sum_i\frac{wp_iu_i^2}{(1+wp_i)^2}\Big/\sum_i\frac{p_i}{1+wp_i},\quad\text{where}\quad\sum_i\frac{u_i^2}{1+wp_i}=\eta|u|^2,
+\end{equation}
+its value there is $\frac12\sum_i\ln(1+wp_i)$, and $\lambda^2\le3k/2$ there. Moreover $\rho/p_1\le w\le\rho/p_k$ with $\rho=1/\eta-1$, with equality if $u$ lies along the first or the last coordinate.
+\end{enumerate}
+The lower bound $\ln N-1+1/N\ge I$ and parts (ii) and (iii) also hold for $N_0$ in place of $N$ or $N^*$.
+\end{theoremstar}
+Since a rule returns one of the draws, its cost is at least the minimum. So every rule with expected cost at most $t$ needs at least $N^*$ draws, and (ii) and (iii) bound its number of draws from below. Below, $c,C>0$ are absolute constants that may change from line to line, and $q_i=1+2bv_i$, $x_i=2bv_i$, $a_i=u_i/q_i$, $\tau_i=v_i/q_i$. Completing the square shows that under $P_b$ the $Y_i$ are independent with $Y_i\sim\mathcal N(a_i,\tau_i)$, and $2b\tau_i=x_i/q_i<1$.
+
+\subsection{Two lemmas on the tilted path}
+\begin{lemma}[cumulants]\label{lem:cum}
+For $b>0$ and $m\ge2$ the $m$-th cumulant $\kappa_m(b)$ of $D$ under $P_b$ satisfies $0<\kappa_m(b)\le\frac{m!}{2}\,b^{2-m}s^2(b)$.
+\end{lemma}
+\begin{proof}
+The cumulant generating function of $Y_i^2$ is $-\frac12\ln(1-2\tau_i\theta)+a_i^2\theta/(1-2\tau_i\theta)$, so its $m$-th cumulant is $2^{m-1}(m-1)!\,\tau_i^{m-2}(\tau_i^2+m\,a_i^2\tau_i)$. For $m=2$ this is $2\tau_i^2+4a_i^2\tau_i$. As $(2\tau_i)^{m-2}\le b^{2-m}$ and $2(m-1)!\,(\tau_i^2+ma_i^2\tau_i)\le\frac{m!}{2}(2\tau_i^2+4a_i^2\tau_i)$ for $m\ge2$, the bound follows by summing over $i$.
+\end{proof}
+\begin{lemma}[path]\label{lem:path}
+For $b>0$, $dI/db=b\,s^2>0$, $dI/dy=-b$, $d\ln b/dI=1/\lambda^2$ and
+\begin{equation}\label{eq:slope}
+\frac{d\lambda^2}{dI}=2-\frac{b\,\kappa_3}{s^2}\in[-1,2).
+\end{equation}
+Hence $\lambda^2\le2I$. For $y>t$ put $\Delta(y)=I(t)-I(y)\ge0$. Then $\lambda^2(t)-2\Delta(y)\le\lambda^2(y)\le\lambda^2(t)+\Delta(y)$. For $y<t$ put $\Delta'(y)=I(y)-I(t)\ge0$. Then $\lambda^2(t)-\Delta'(y)\le\lambda^2(y)\le\lambda^2(t)+2\Delta'(y)$. Finally $\lambda^2\le2\beta t$.
+\end{lemma}
+\begin{proof}
+$(\ln Z)'=-y$ and $y'=-s^2$ give $dI/db=bs^2$, hence $dI/dy=-b$ and $d\ln b/dI=1/(b^2s^2)$. Since $(s^2)'=-\kappa_3$, $d\lambda^2/db=2bs^2-b^2\kappa_3$, and \cref{lem:cum} with $m=3$ gives $0<b\kappa_3/s^2\le3$. Both $I$ and $\lambda$ tend to $0$ as $b\downarrow0$, so integrating \eqref{eq:slope} gives $\lambda^2\le2I$ and the comparisons. For the last claim, $2\beta\tau_i<1$ gives $\lambda^2=\beta^2\sum_i(2\tau_i^2+4a_i^2\tau_i)\le\beta\sum_i(\tau_i+2a_i^2)\le2\beta t$.
+\end{proof}
+
+\subsection{The lower tail of $D$, uniformly}
+Expansions of $F(t)$ of this kind are classical. \citet{lifshits1997lower} has the leading term, \citet{bercu2000sharp} treat sequences of quadratic forms under regularity assumptions, and \citet{rozovsky2009gaussian} has the full series with an error bound that depends on the ratios of the three largest variances and requires at least three of them to be positive. What we need is an error bound with one absolute constant for every rank, spectrum and mean. His expansion is close to it: by \eqref{eq:untilt} below, $e^IF(t)$ is the density at $\beta t$ of $\beta D+E$ under $P_\beta$ with $E$ an independent standard exponential variable, that is, of a Gaussian quadratic form with two more coordinates. A third coordinate of variance $\lambda^{-4}$, added to this form and removed again at a relative cost of $O(\lambda^{-2})$, makes his ratios harmless when $\lambda$ is large. So the case of large $\lambda$ in (c) below can probably be derived from his expansion; we checked that route only in outline. We give a direct proof, which also covers small $\lambda$ and gives (a) and (b).
+\begin{lemma}\label{lem:tail}
+Let $0<t<\E_PD$, with $\beta,s,\lambda,I$ as above, and $\nu=\min(s,1/\beta)$.
+\begin{enumerate}
+\item[(a)] $F(t+z/\beta)\le C\,e^{z-I}/(1+\lambda)$ for every real $z$.
+\item[(b)] $F(t-c_0\nu)\ge c\,e^{-I}/(1+\lambda)$ with $c_0=\frac1{36}$.
+\item[(c)] $\bigl|\ln F(t)+I-\ln G(\lambda)\bigr|\le C/(1+\lambda^2)$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Let $X=(D-t)/s$, which has mean $0$ and variance $1$ under $P_\beta$. From $dP/dP_\beta=Z(\beta)e^{\beta D}$ and $Z(\beta)=e^{-I-\beta t}$, for every real $x$,
+\begin{equation}\label{eq:untilt}
+e^{I}F(t+xs)=\E_{P_\beta}\bigl[e^{\beta(D-t)}\mathbf 1\{D\le t+xs\}\bigr]=\E_{P_\beta}\bigl[e^{\lambda X}\mathbf 1\{X\le x\}\bigr].
+\end{equation}
+Let $\varphi(\theta)=\E_{P_\beta}e^{i\theta X}$.
+
+\emph{Decay of $\varphi$.} Put $z_i=4\tau_i^2/s^2$ and $\zeta=\max_iz_i$. Since $2\tau_i<1/\beta$, $\zeta\le\lambda^{-2}$. The explicit transform of $Y_i^2$ gives
+\begin{equation}
+-\ln|\varphi(\theta)|=\sum_i\Bigl[\tfrac14\ln(1+z_i\theta^2)+\frac{2a_i^2\tau_i}{s^2}\,\frac{\theta^2}{1+z_i\theta^2}\Bigr].
+\end{equation}
+By concavity $\ln(1+z_i\theta^2)\ge(z_i/\zeta)\ln(1+\zeta\theta^2)\ge z_i\theta^2/(1+\zeta\theta^2)$. As $\sum_i(\frac14z_i+2a_i^2\tau_i/s^2)=\frac1{2s^2}\sum_i(2\tau_i^2+4a_i^2\tau_i)=\frac12$, we get $|\varphi(\theta)|\le\exp\bigl(-\frac{\theta^2}{2(1+\zeta\theta^2)}\bigr)$. The coordinate with $z_i=\zeta$ alone gives $|\varphi(\theta)|\le(1+\zeta\theta^2)^{-1/4}$. The geometric mean of the two bounds yields
+\begin{equation}\label{eq:decay}
+|\varphi(\theta)|\le e^{-\theta^2/8}\ \ \text{for }|\theta|\le\zeta^{-1/2},\qquad|\varphi(\theta)|\le e^{-1/(8\zeta)}(\zeta\theta^2)^{-1/8}\ \ \text{for }|\theta|>\zeta^{-1/2}.
+\end{equation}
+
+\emph{(a)} If $\lambda\le1$, bound $\mathbf 1\{\lambda X\le z\}e^{\lambda X}\le e^z$ in \eqref{eq:untilt}. If $\lambda>1$, Esseen's concentration inequality \citep{petrov1995limit} and \eqref{eq:decay} give, for every real $x$, $P_\beta(x\le X\le x+1/\lambda)\le\frac C\lambda\int_{-\lambda}^{\lambda}|\varphi(\theta)|\,d\theta\le C/\lambda$. Splitting $\{\lambda X\le z\}$ into $\{z-j-1<\lambda X\le z-j\}$, $j\ge0$, \eqref{eq:untilt} is at most $\sum_je^{z-j}C/\lambda$.
+
+\emph{Bounded $\lambda$ in (b) and (c).} Let $\lambda\le\Lambda$, where $\Lambda\ge3$ is the absolute constant fixed in the next step, which does not use this one. $X$ is a polynomial of degree two in independent Gaussian variables, so $\E X^4\le81$ by hypercontractivity \citep{janson1997gaussian}. By H\"older's inequality $\E|X|\ge(\E X^2)^{3/2}(\E X^4)^{-1/2}\ge\frac19$, so $\E X^-\ge\frac1{18}$. From $\E X^-\le\frac1{36}+P_\beta(X<-\frac1{36})^{1/2}$ we get $P_\beta(X<-\frac1{36})\ge36^{-2}$, and by Chebyshev's inequality $P_\beta(-51\le X<-\frac1{36})\ge36^{-2}-51^{-2}>0$. By \eqref{eq:untilt}, $e^{I}F(t-\frac s{36})\ge c\,e^{-51\Lambda}$. Since $\nu\le s$, this proves (b). It also proves (c), because $e^IF(t-\frac s{36})\le e^IF(t)\le1$ and $G$ is bounded above and below on $[0,\Lambda]$. The constants depend on $\Lambda$ only.
+
+\emph{(c) for large $\lambda$.} The function $g(x)=e^{\lambda x}\mathbf 1\{x\le0\}$ has $\int g(x)e^{-i\theta x}dx=(\lambda-i\theta)^{-1}$, and
+\begin{equation}\label{eq:inversion}
+\E_{P_\beta}\,g(X)=\frac1{2\pi}\int_{-\infty}^{\infty}\frac{\varphi(\theta)}{\lambda-i\theta}\,d\theta
+\end{equation}
+holds as soon as the integrand is integrable: add an independent $\mathcal N(0,\delta^2)$ variable to $X$, use Fourier inversion, and let $\delta\to0$, noting $P_\beta(X=0)=0$.
+
+By \eqref{eq:decay} the integrand is integrable. Using $\zeta^{-1/2}\ge\lambda$, the part of the integral over $|\theta|>\lambda/4$ is at most
+\begin{equation}
+\frac2\lambda\int_{\lambda/4}^\infty e^{-\theta^2/8}d\theta+2e^{-\lambda^2/8}\int_1^\infty w^{-1/4}\frac{dw}{w}\le\frac C{\lambda^3}.
+\end{equation}
+For $|\theta|\le\lambda/4$ expand $\ln\varphi(\theta)=-\frac12\theta^2+w(\theta)$, $w(\theta)=-\frac i6\tilde\kappa_3\theta^3+r(\theta)$, where $\tilde\kappa_m=\kappa_m/s^m\le\frac{m!}2\lambda^{2-m}$ by \cref{lem:cum}. Thus $|\tilde\kappa_3|\le3/\lambda$, $|r(\theta)|\le\frac12\sum_{m\ge4}\lambda^{2-m}|\theta|^m\le\theta^4/\lambda^2$ and $|w(\theta)|\le\frac{|\theta|^3}{2\lambda}+\frac{2\theta^4}{3\lambda^2}\le\frac14\theta^2$. From $|e^w-1-w|\le\frac12|w|^2e^{|w|}$,
+\begin{equation}
+\varphi(\theta)=e^{-\theta^2/2}\bigl(1-\tfrac i6\tilde\kappa_3\theta^3\bigr)+E(\theta),\qquad|E(\theta)|\le\frac C{\lambda^2}\,(\theta^4+\theta^8)\,e^{-\theta^2/4}.
+\end{equation}
+The term $E$ contributes at most $C/\lambda^3$ to \eqref{eq:inversion}. The term $e^{-\theta^2/2}$, integrated over the whole line, contributes $G(\lambda)$, and its part over $|\theta|>\lambda/4$ is at most $C/\lambda^3$. In the cubic term, $(\lambda-i\theta)^{-1}=(\lambda+i\theta)/(\lambda^2+\theta^2)$ and the odd part vanishes, which leaves
+\begin{equation}
+\frac{\tilde\kappa_3}{12\pi}\int_{|\theta|\le\lambda/4}\frac{\theta^4e^{-\theta^2/2}}{\lambda^2+\theta^2}\,d\theta\le\frac{C\tilde\kappa_3}{\lambda^2}\le\frac C{\lambda^3}.
+\end{equation}
+Hence $e^{I}F(t)=G(\lambda)+O(\lambda^{-3})$. As $G(\lambda)\ge\lambda/(\sqrt{2\pi}(1+\lambda^2))$, the relative error is $O(\lambda^{-2})$, which is (c) for $\lambda\ge\Lambda$ with an absolute $\Lambda\ge3$.
+
+\emph{(b) for large $\lambda$.} Part (c) now holds for every target and every $\lambda$. Let $\lambda\ge3$, so $\nu=1/\beta$. By \cref{lem:cum}, $d\ln s^2(b)/d\ln b=-b\kappa_3/s^2\ge-3$, so $s^2(b)\ge s^2/8$ on $[\beta,2\beta]$ and $t-y(2\beta)=\int_\beta^{2\beta}s^2(b)\,db\ge\beta s^2/8=\lambda^2/(8\beta)>1/\beta$. So $b(y)\le2\beta$ for $t'=t-1/\beta\le y\le t$, and $I(t')-I\le2$ by $dI/dy=-b$. By \cref{lem:path}, $\lambda^2(t')\le\lambda^2+4$, so $1+\lambda(t')\le3(1+\lambda)$. Part (c) at $t'$ and $G(x)\ge c/(1+x)$ give $F(t-c_0\nu)\ge F(t')\ge c\,e^{-I-2}/(1+\lambda(t'))\ge c\,e^{-I}/(1+\lambda)$. For $\lambda<3$ use the bounded case.
+\end{proof}
+
+\subsection{Excess above the target}
+\begin{lemma}\label{lem:excess}
+There are absolute $c,C>0$ such that for $K\ge0$ and every real $N\ge1+(K+1)(1+\lambda)e^{I}$,
+\begin{equation}
+\int_t^\infty\bigl(1-F(y)\bigr)^Ndy\le C\,e^{-cK}\min(s,1/\beta).
+\end{equation}
+\end{lemma}
+\begin{proof}
+For $y\ge t$, $(1-F(y))^{K(1+\lambda)e^I}\le\exp(-K(1+\lambda)e^IF(t))\le e^{-cK}$ by \cref{lem:tail}(b). So it suffices to prove the claim for $K=0$. Let $t\le y<\E_PD$ and $\Delta=\Delta(y)$. By \cref{lem:tail}(b) at the target $y$ and \cref{lem:path}, since $1+\sqrt{\lambda^2+\Delta}\le(1+\lambda)(1+\sqrt\Delta)$ and $1+\sqrt\Delta\le2e^{\Delta/2}$,
+\begin{equation}\label{eq:growth}
+(N-1)F(y)\ge c\,\frac{(1+\lambda)\,e^{\Delta(y)}}{1+\lambda(y)}\ge c\,e^{\Delta(y)/2}.
+\end{equation}
+Let $y_0$ be the smallest $y\ge t$ with $\lambda(y)\le\frac14$. It exists because $\lambda(y)\to0$ as $y\uparrow\E_PD$.
+
+\emph{Up to $y_0$.} Assume $y_0>t$. On $[t,y_0]$ we have $\lambda(y)\ge\frac14$, so $d(1/b)/dy=1/\lambda^2(y)\le16$ and $1/b(y)\le1/\beta+16(y-t)$. Hence $\Delta(y)=\int_t^yb\ge\frac1{16}\ln(1+16\beta(y-t))$, and by \eqref{eq:growth}
+\begin{equation}
+\int_t^{y_0}(1-F)^Ndy\le\int_t^\infty\exp\bigl(-c(1+16\beta(y-t))^{1/32}\bigr)dy\le C/\beta .
+\end{equation}
+Moreover $s=\lambda/\beta\ge1/(4\beta)$, so $1/\beta\le4\min(s,1/\beta)$.
+
+\emph{Beyond $y_0$.} Let $b_0,s_0,\lambda_0$ be the values of $b,s,\lambda$ at $y_0$, so $\lambda_0\le\frac14$. From $\lambda_0^2\ge2b_0^2\tau_i^2$ we get $1-1/q_i=2b_0\tau_i\le\sqrt2\lambda_0<\frac12$, so $q_i<2$ for all $i$. The formula for $s^2(b)$ then gives $s^2(0)\le8s_0^2$, and since $s^2(b)$ decreases in $b$, $\E_PD-y_0=\int_0^{b_0}s^2(b)\,db\le8b_0s_0^2\le2s_0$. So $\E_P(D-y_0)^+\le2s_0+s(0)\le5s_0$ and
+\begin{equation}
+\int_{y_0}^\infty(1-F)^Ndy\le(1-F(y_0))^{N-1}\,\E_P(D-y_0)^+\le5s_0\,e^{-(N-1)F(y_0)}.
+\end{equation}
+If $y_0=t$, then $s_0=s$ and $\min(s,1/\beta)=s$ because $\beta s\le\frac14$. If $y_0>t$, then $\lambda_0=\frac14$ and $s_0=1/(4b_0)\le(1+16\beta(y_0-t))/(4\beta)$, and with \eqref{eq:growth} the bound is at most $\frac C\beta\sup_{w\ge1}w\exp(-cw^{1/32})$.
+\end{proof}
+
+\subsection{Proof of \cref{thm:count}}
+\textbf{(i)} Let $Q$ be the law of the returned draw. For measurable $B$ the returned draw lies in $B$ only if some draw does, so $Q(B)\le H(P(B))$ with $H(x)=1-(1-x)^N\le Nx$. So $r=dQ/dP$ exists and $r\le N$. With $g=H'$ on $[0,1]$, for every $a\ge0$, $\int(r-a)^+dP=\sup_B\{Q(B)-aP(B)\}\le\sup_{0\le x\le1}\{H(x)-ax\}=\int_0^1(g-a)^+dx$. Both densities integrate to one, so $\int\phi(r)\,dP\le\int_0^1\phi(g)\,dx$ for every continuous convex $\phi$ on $[0,N]$ \citep{marshall2011inequalities}. For $\phi(z)=z\ln z$ this is $\mathrm{KL}(Q\|P)\le\ln N-1+1/N$, a bound known for best-of-$N$ sampling \citep{beirami2025theoretical}. Best of $N$ attains it here: $D$ has no atoms, so $F(D)$ is uniform on $[0,1]$ under $P$, the winner has density $r=N(1-F(D))^{N-1}=g(F(D))$, and $\E_P\,r\ln r=\int_0^1g\ln g\,dx=\ln N-1+1/N$. On the other hand, if $\E_QD\le t$, then $\mathrm{KL}(Q\|P_\beta)\ge0$ gives $\mathrm{KL}(Q\|P)\ge-\beta\E_QD-\ln Z(\beta)\ge I$. For real $N\ge1$ the density $N(1-F(D))^{N-1}$ defines a law $Q_N$ with the same divergence $\ln N-1+1/N$ and with mean cost $M(N)$. With $N=N_0$ this gives $\ln N_0-1+1/N_0\ge I$.
+
+\textbf{(ii)} \emph{Upper bound.} Let $K\ge0$, $N=1+\lceil(K+1)(1+\lambda)e^I\rceil$ and $m=c_0\min(s,1/\beta)$. By \cref{lem:tail}(b), $F(y)\ge c\,e^{-I}/(1+\lambda)$ for $y\ge t-m$. In particular $F(t-m)>0$, so $t-m>0$. Splitting $\E\min_{i\le N}D(X_i)=\int_0^\infty(1-F)^Ndy$ at $t-m$ and $t$ and using \cref{lem:excess},
+\begin{equation}
+\E\min_{i\le N}D(X_i)\le(t-m)+m\,e^{-cK}+C\,e^{-cK}\min(s,1/\beta)\le t
+\end{equation}
+for an absolute $K$. As $(1+\lambda)e^I\ge1$, $\ln N^*\le I+\ln(1+\lambda)+C$.
+
+\emph{Lower bound.} Let $Q$ be the law of the draw returned by any rule with $\E_QD\le t$. By the argument in (i), $Q\le NP$. Hence
+\begin{equation}
+1\le\E_Q\bigl[(1-\beta(D-t))^+\bigr]\le N\,\E_P\bigl[(1-\beta(D-t))^+\bigr]=N\int_{-\infty}^1F(t+z/\beta)\,dz\le\frac{C\,N\,e^{-I}}{1+\lambda}
+\end{equation}
+by \cref{lem:tail}(a). So $\ln N\ge I+\ln(1+\lambda)-C$ for every such rule, in particular for the best of $N^*$ draws. Since $N_0>1$, $0\le\ln N^*-\ln N_0\le\ln\frac{N_0+1}{N_0}\le\ln2$, so (ii) holds for $N_0$ as well.
+
+\textbf{(iii)} For $\lambda\le\Lambda_1$, with an absolute $\Lambda_1$ chosen below, (iii) follows from (ii), because $-\ln G(\lambda)-\gamma-\ln(1+\lambda)$ is bounded there. Let $\lambda\ge\Lambda_1$. Put $a=NF(t)$ for real $N\ge1$ and assume $\frac12e^{-\gamma}\le a\le2e^{-\gamma}$. Then $N\ge\frac12e^{-\gamma}e^{I}\ge\frac12e^{-\gamma}e^{\lambda^2/2}\ge2$, since $F(t)\le e^{-I}$ by \eqref{eq:untilt}. We show
+\begin{equation}\label{eq:gumbel}
+\beta\,(M(N)-t)=-\ln a-\gamma+O(\lambda^{-2}).
+\end{equation}
+Take $\Lambda_1$ so large that the error term is below $\frac12\ln2$. Then $M(N)>t$ at $a=\frac12e^{-\gamma}$ and $M(N)<t$ at $a=2e^{-\gamma}$, so $N_0$ lies in this range, and $\ln N_0=-\ln F(t)-\gamma+O(\lambda^{-2})$. Moreover $0\le\ln N^*-\ln N_0\le1/N_0\le Ce^{-\lambda^2/2}$. \Cref{lem:tail}(c) replaces $-\ln F(t)$ by $I-\ln G(\lambda)+O(\lambda^{-2})$. This is (iii), for $N^*$ and for $N_0$.
+
+\emph{Local growth.} Let $y=t+r/\beta$ with $|r|\le\lambda^2/32$. Such $y$ lie in $(0,\E_PD)$, since $\beta t\ge\lambda^2/2$ by \cref{lem:path} and $\E_PD-t=\int_0^\beta s^2(b)db\ge\beta s^2=\lambda^2/\beta$. As long as $b(y)\in[\beta/2,2\beta]$ we have $|I(y)-I(t)|\le2|r|\le\lambda^2/16$, so $|\lambda^2(y)-\lambda^2|\le\lambda^2/8$ by \cref{lem:path} and $|\ln(b(y)/\beta)|\le\frac87\,\frac{2|r|}{\lambda^2}<\ln2$. By continuity this holds for all such $r$. So $|b(y)/\beta-1|\le C|r|/\lambda^2$ and $I(t)-I(y)=r+O(r^2/\lambda^2)$. Since $-1/\lambda<(\ln G)'(\lambda)<0$, $\ln G$ changes by at most $C|\lambda^2(y)-\lambda^2|/\lambda^2\le C|r|/\lambda^2$. With \cref{lem:tail}(c) at $t$ and at $y$, $|\ln F(t+r/\beta)-\ln F(t)-r|\le C_5(1+r^2)/\lambda^2$ with an absolute $C_5$. We first choose $c_4\in(0,1]$ with $C_5c_4^2\le\frac18$ and then $\Lambda_1$ so large that $C_5/\Lambda_1^2\le\frac18$ and $c_4\le\Lambda_1/32$. For $\lambda\ge\Lambda_1$ this gives
+\begin{equation}
+F(t+r/\beta)=F(t)\,e^{r}(1+\varepsilon_r),\qquad|\varepsilon_r|\le\min\Bigl(\frac12,\frac{C(1+r^2)}{\lambda^2}\Bigr)\quad\text{for }|r|\le r_1:=c_4\lambda.
+\end{equation}
+Further lower bounds on $\Lambda_1$ below depend on $c_4$ and absolute constants only.
+
+\emph{Comparison with a Gumbel variable.} For a variable $V$ with $P(V>r)=\exp(-ae^r)$ we have $\E V=-\ln a-\gamma$, that is
+\begin{equation}
+\int_0^\infty e^{-ae^r}dr-\int_{-\infty}^0\bigl(1-e^{-ae^r}\bigr)dr=-\ln a-\gamma .
+\end{equation}
+On the other hand $\beta(M(N)-t)=\int_0^\infty(1-F)^Ndr-\int_{-\beta t}^0\bigl(1-(1-F)^N\bigr)dr$ with $F$ evaluated at $t+r/\beta$, and $\beta t\ge\lambda^2/2>r_1$. For $|r|\le r_1$, $F\le2F(t)e^{r}\le2e^{-\lambda^2/2+r}\le\frac12$ and $-N\ln(1-F)=ae^r(1+\varepsilon_r)(1+O(e^{-\lambda^2/2+r}))$. By $|e^{-A}-e^{-A'}|\le|A-A'|e^{-\min(A,A')}$ the two integrands differ by at most $C(1+r^2)\lambda^{-2}\,ae^{r}e^{-ae^r/3}$, whose integral over $|r|\le r_1$ is $O(\lambda^{-2})$. It remains to bound the four tails. For $r>r_1$ the Gumbel part is at most $\int_{r_1}^\infty e^{-ae^r}dr\le C\lambda^{-2}$. The other part is $\beta\int_{t_1}^\infty(1-F)^Ndy$ with $t_1=t+r_1/\beta$. Here $NF(t_1)\ge\frac a2e^{r_1}$, so by \cref{lem:tail}(a) $N\ge1+(K_1+1)(1+\lambda(t_1))e^{I(t_1)}$ with $K_1=c\,e^{r_1}$, and \cref{lem:excess} at $t_1$, where $b(t_1)\ge\beta/2$, bounds it by $Ce^{-cK_1}\le C\lambda^{-2}$. For $r<-r_1$ the Gumbel part is at most $ae^{-r_1}$, and by \cref{lem:tail}(a,c) the other part is at most $\beta N\int_0^{t-r_1/\beta}F\,dy\le CNe^{-I-r_1}/(1+\lambda)\le Ca\,e^{-r_1}$. Both are $O(\lambda^{-2})$. This proves \eqref{eq:gumbel}.
+
+\textbf{(iv)} This is part of \cref{lem:path}.
+
+\textbf{(v)} Let $v=\sigma^2p$, $t=\eta|u|^2$ and let $w>0$ be the root of $\sum_iu_i^2/(1+wp_i)=t$, which exists and is unique because the left side decreases strictly from $|u|^2$ to $0$. The left side lies between $|u|^2/(1+wp_1)$ and $|u|^2/(1+wp_k)$ when $p_1$ is the largest and $p_k$ the smallest $p_i$, so $\rho/p_1\le w\le\rho/p_k$, with equality when $u$ lies along that coordinate. For fixed $\sigma$ the function $h(b)=-bt-\ln Z(b)=\frac12\sum_i\ln q_i-b\bigl(t-\sum_iu_i^2/q_i\bigr)$ has $h'(b)=y(b)-t$ and $h''(b)=-s^2(b)<0$, so $I_\sigma=\max_{b>0}h(b)$. At $b_\sigma=w/(2\sigma^2)$ we have $q_i=1+wp_i$, the bracket vanishes and $h(b_\sigma)=\frac12\sum_i\ln(1+wp_i)$ for every $\sigma$. So $I_\sigma\ge\frac12\sum_i\ln(1+wp_i)$, with equality if and only if $h'(b_\sigma)=0$. Since $h'(b_\sigma)=\sum_iu_i^2/q_i^2+\sigma^2\sum_ip_i/q_i-\sum_iu_i^2/q_i=(\sigma^2-\sigma_*^2)\sum_ip_i/q_i$, this happens exactly at $\sigma=\sigma_*$, where $\beta=w/(2\sigma_*^2)$ and $x_i=2\beta v_i=wp_i$. There
+\begin{equation}
+\lambda^2=\beta^2\sum_i(2\tau_i^2+4a_i^2\tau_i)=\tfrac12\sum_i(x_i/q_i)^2+2\beta\sum_iu_i^2x_i/q_i^3 .
+\end{equation}
+The first term is at most $k/2$, since $x_i/q_i<1$. By the definition of $\sigma_*$, the second term is at most $2\beta\sum_iu_i^2x_i/q_i^2=2\beta\sigma_*^2\sum_ip_i/q_i=\sum_ix_i/q_i\le k$. The sum is at most $3k/2$.\hfill$\square$
+
+\subsection{Convex quadratics with linear directions}\label{app:linear}
+Let $c(z)=g^\top z+\frac12z^\top Hz$ with $H\succeq0$, $z$ standard Gaussian in $k$ dimensions, and $\inf c<t<\E c$. Constants in $c$ only shift $t$. Rotate so that $H=\mathrm{diag}(h_i)$ and drop coordinates with $g_i=h_i=0$. Define $Z(b)=\E e^{-bc(z)}$ and $y,s,I,\lambda,\beta$ from it as in \eqref{eq:path}. Explicitly,
+\begin{equation}\label{eq:lin}
+\ln Z(b)=\sum_i\Bigl(-\frac12\ln(1+bh_i)+\frac{b^2g_i^2}{2(1+bh_i)}\Bigr),
+\end{equation}
+$y(b)$ decreases strictly from $\E c$ to $\inf c$, and $I,\lambda$ do not change if a constant is added to $c$ and $t$. If all $h_i>0$, then $c+\sum_ig_i^2/(2h_i)=\sum_i(u_i+\sqrt{v_i}z_i)^2$ with $v_i=h_i/2$ and $u_i=g_i/\sqrt{2h_i}$, and \cref{thm:count} applies. In general let $c_\epsilon$ be $c$ with every $h_i=0$ replaced by $\epsilon>0$, small enough that $\inf c_\epsilon<t<\E c_\epsilon$.
+
+Since $c$ can be negative, for real $N\ge1$ we now define $M(N)=\int_0^1N(1-x)^{N-1}F^{-1}(x)\,dx$ with $F^{-1}$ the quantile function of $c$. For integer $N$ this is the expected minimum, also when $c$ is unbounded below. It is finite, continuous and strictly decreasing in $N$, and it tends to $\inf c$ as $N\to\infty$, because the density $N(1-x)^{N-1}$ concentrates at $0$ and $F^{-1}$ is increasing and integrable. So it takes the value $t$ at one $N_0$, and $N_0>1$ because $M(1)=\E c>t$. Moreover $c$ has no atoms and is integrable, so the law $Q_N$ in the proof of (i) has mean cost $\E_{Q_N}c=M(N)$. With this and $Z(\beta)<\infty$ the proof of (i) applies, both to rules and to $N_0$.
+
+For the other parts let $\epsilon\downarrow0$. By \eqref{eq:lin}, $\ln Z_\epsilon$ and its derivatives converge locally uniformly in $b>0$, so $\beta_\epsilon\to\beta$, $I_\epsilon\to I$ and $\lambda_\epsilon\to\lambda$, and (iv) passes to the limit. Let $M_\epsilon$ be the same for $c_\epsilon$. Since $|M_\epsilon(N)-M(N)|\le N\int_0^1|F_\epsilon^{-1}-F^{-1}|\,dx\le N\,\E|c_\epsilon-c|\to0$, the roots $N_\epsilon$ of $M_\epsilon(N)=t$ converge to $N_0$. By \cref{thm:count}, (ii) and (iii) hold for $N_\epsilon$ with one absolute constant, hence for $N_0$. Finally $0\le\ln N^*-\ln N_0\le\min(\ln2,1/N_0)$ with $N^*=\lceil N_0\rceil$, and $\ln N_0\ge I\ge\lambda^2/2$, so they hold for $N^*$. 
+
+For $H=0$, \eqref{eq:lin} gives $y(b)=-b|g|^2$ and $s=|g|$. With $\delta=-t/|g|$ this is $\beta=\delta/|g|$, $\lambda=\delta$ and $I=\delta^2/2$, so $I-\ln G(\lambda)=-\ln\Phi(-\delta)$.\hfill$\square$
+
+\subsection{The leading error term}\label{app:leading}
+This is a formal calculation for $\lambda\to\infty$. It is not part of the theorem. Let $r_3=\beta\kappa_3/s^2$ and $r_4=\beta^2\kappa_4/s^2$, which lie in $(0,3]$ and $(0,12]$ by \cref{lem:cum} and vanish for a linear cost. The variable $X=(D-t)/s$ has third and fourth cumulants $r_3/\lambda$ and $r_4/\lambda^2$ under $P_\beta$. Inserting its Edgeworth expansion at $0$ into \eqref{eq:untilt} gives
+\begin{equation}
+\ln F(t)=-I+\ln G(\lambda)+\frac1{\lambda^2}\Bigl(\frac{r_3}2-\frac{5r_3^2}{24}+\frac{r_4}8\Bigr)+o(\lambda^{-2}).
+\end{equation}
+For the minimum, $dI/dy=-b$ and $db/dy=-1/s^2$ give $\ln F(t+r/\beta)=\ln F(t)+r(1+O(\lambda^{-2}))-r^2/(2\lambda^2)+\dots$. With $E$ standard exponential, $\beta(\min_iD(X_i)-t)$ is therefore close to $L+L^2/(2\lambda^2)$ with $L=\ln E-\ln(NF(t))$, up to a factor $1+O(\lambda^{-2})$ in front of $L$. Its mean vanishes when $\ln(NF(t))=-\gamma+\mathrm{Var}(\ln E)/(2\lambda^2)$, and $\mathrm{Var}(\ln E)=\pi^2/6$. Together,
+\begin{equation}\label{eq:leading}
+\ln N_0=I-\ln G(\lambda)-\gamma+\frac{c}{\lambda^2}+o(\lambda^{-2}),\qquad c=\frac{\pi^2}{12}-\frac{r_3}2+\frac{5r_3^2}{24}-\frac{r_4}8 .
+\end{equation}
+Cauchy's inequality gives $r_4\ge\frac43r_3^2$, so the bracket in the first equation is positive unless the cost is linear: the error of the tail and the error of the minimum have opposite signs. For a linear cost $c=\pi^2/12\approx0.82$, so at this formal level the order $1/(1+\lambda^2)$ in (iii) cannot be improved. We compared \eqref{eq:leading} with numerical integration on 65 random problems. There $c$ lies between $-0.27$ and $0.78$, and $\lambda^2$ times the remainder of (iii) differs from $c$ by 0.13 in the median for $2\le\lambda<4$, by 0.05 for $4\le\lambda<8$ and by 0.014 for $8\le\lambda<16$. On the 4,477 inverse problems of \cref{sec:inverse}, $c$ lies between $-0.07$ and $0.74$. The law is low by 0.086 bits there in the median, and the median of $c/\lambda^2$ is 0.068 bits. Adding $c/\lambda^2$ to the law lowers its median error from 0.088 to 0.034 bits, and on the 396 of these problems with an integral reference (\cref{app:truth}) from 0.069 to 0.015 bits. We derived this term after the tests and report no forecast with it.

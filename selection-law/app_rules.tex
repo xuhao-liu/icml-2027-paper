@@ -1,0 +1,285 @@
+\section{Rules Fixed in Advance and Their Hashes}\label{app:rules}
+Each rule file was written, and its SHA-256 hash recorded with a time stamp, before the test outputs existed. The rules were written in another language; below is a translation. Times are UTC, all on one day. The files are in the supplementary material. ``Outputs from'' is the time at which the first output file was created.
+
+\subsection{Controlled Problems (hashes 08:16:04, outputs from 08:16:06)}\label{app:rules-math}
+\emph{Setting.} Design set: seed 1, eight spectra, five alignments, $k=2,8,32,128$. The formula has no fitted parameter. Test set: a new seed; spectra exponential, two-level, Wishart and power law with exponent 1.5 (not used in the design) and log-uniform over three decades (redrawn); alignments random, $u_i^2\propto\sqrt{p_i}$, single, top and bottom; $k=3,12,48,100$; $\eta=.7,.35,.1$; scales $\frac18,\frac12,2,8$ times the $\sigma_*^2$ of the problem's own alignment; 1,200 problems. Reference: contour integral and quadrature. Only problems with a true count between 1 and 400 bits are used.
+\begin{itemize}
+\item M1. No count is below the bound by more than 0.02 bits.
+\item M2. Error of the law: median at most 0.05, largest at most 0.35 bits.
+\item M3. The law is closer than mean and variance, slope only and dimension only, $\ell(\frac k2\ln(|u|^2/t))$, in at least 95\% of the problems with counts of at least 3 bits, and in at least 90\% of those up to 20 bits.
+\item M4. In every problem, count minus bound is at most $\frac12\log_2(1+\lambda^2)+0.3$ bits, without a limit on the condition number.
+\item M5. For pairs with the same normalized spectrum, offset energy, target and multiple of $\sigma_*^2$ that differ in alignment, the predicted difference has a mean absolute error of at most 0.1 bits and always the right sign when the difference exceeds 0.5 bits.
+\end{itemize}
+A problem that breaks a rule may be recomputed once on a finer grid, and both results are reported. \emph{Outcome.} All pass: M1 no violation; M2 0.018 and 0.141; M3 99.4\% and 98.4\%; M4 largest excess $-0.156$ (so 0.456 below the line); M5 0.022 bits over 2,343 pairs, all signs right. No problem needed the recomputation. The true count in these rules is the real-valued one that the hashed code computes (\cref{sec:forecast}); the rule text did not say so. \Cref{app:integer} scores the integer $N^*$ instead. While proving (iii) we found that the integration grid used for truth was coarse for very large $\beta t$, and recomputed all 1,184 counts with an adaptive grid. The largest change was 0.018 bits and no outcome changed. The numbers in the text are those of the original run, except for the range of the remainder given after \cref{thm:count}, which uses the recomputed counts, as does \cref{fig:math}b. With the original counts, three problems with $\lambda$ between 13 and 15 exceed 0.55, the largest at 1.12. There $1+\lambda^2$ is about 200, and the original counts differ from the formula by less than 0.008 bits.
+
+\subsection{Controlled Problems, Same Proposal (hashes 18:44:16, outputs from 18:44:18)}
+This test was added last. In M5 both problems of a pair use the same multiple of their own $\sigma_*^2$, and $\sigma_*$ depends on the alignment, so their proposals differ by a scalar factor. The rule text of M5 said ``differ only in alignment'' and did not mention this. We left M5 as it is and wrote a new rule for pairs that share the proposal entry by entry.
+
+\emph{Setting.} A new seed; the same five spectra, redrawn where random, the same alignments, $k$ and $\eta$. The five alignments share one scale: $\frac14$, 1 or 4 times the geometric mean of their five $\sigma_*^2$. 900 problems, of which 875 have counts between 1 and 400 bits. Law unchanged, reference with the finer grid.
+\begin{itemize}
+\item M6a. Pairs with the same proposal and different alignment: the predicted difference has a mean absolute error of at most 0.1 bits.
+\item M6b. The sign is right in every pair that differs by more than 0.5 bits.
+\item M6c. Error of the law on single problems: median at most 0.05, largest at most 0.35 bits.
+\end{itemize}
+\emph{Outcome.} All pass: M6a 0.025 bits over 1,702 pairs (largest 0.138); M6b 1,531 of 1,531; M6c 0.018 and 0.141. \Cref{app:integer} has the scores against the integer $N^*$.
+
+\subsection{Linear Inverse Problems (hashes 18:03:00, outputs from 18:03:03)}
+\emph{Question.} For $y=Ax+$noise, prior proposal $x\sim\mathcal N(\mu,sC)$ and cost $|Ax-y|^2$, how many draws reach the misfit of one step along the prior-preconditioned gradient? The forecast uses only $A$, the prior and $y$; neither the true image nor any draw. The law is the code of the controlled test, unchanged.
+
+\emph{Test set}, not run or looked at when the rule was written: Fashion-MNIST, CIFAR-10 (grey, central $28\times28$) and OrganAMNIST; prior mean and covariance from the first 20,000 training images, observations from 12 random test images with a fixed seed. Operators: motion blur (horizontal mean over 7 pixels), 4-fold downsampling (means of $4\times4$ blocks), partial Fourier sampling (the zero-frequency column and 7 random ones of 28, orthonormal transform), 64 Gaussian projections. Directions of $ASA^\top$, $S=sC$, with eigenvalues below $10^{-7}$ of the largest are dropped, and the residual there is subtracted from cost and target. Prior covariance white, Mat\'ern-3/2 or data covariance, at $s=.03,.1,.3,1$ times the data variance; noise 2\% and 10\%. Targets: the misfit after 5, 10, 20, 40, 70 and 100\% of the exact line-search step. Reference: $2^{21}$ draws in 32 blocks (\cref{app:truth}). All settings with a true count between $2^6$ and $2^{15}$ are used and none is dropped. Forecasts above 60 bits count as 60.
+\begin{itemize}
+\item L1. Absolute error of the law: median at most 0.25 bits and 95th percentile at most 1 bit.
+\item L2. The median errors of mean and variance and of slope only are each at least 3 times that of the law.
+\item L3. For pairs that differ only in the observed image, the median error of the predicted difference is at most 0.3 bits.
+\end{itemize}
+The design runs used $8\times8$ digits and patches of two photographs with other operators (Gaussian blur, line projections, random masks). To be reported without a line: directions for pairs that differ by more than one bit, the pilot-sample reference, settings below the bound by more than three standard errors, errors by group. \emph{Outcome.} All pass: L1 0.088 and 0.172; L2 41.7 and 25.3 times; L3 0.036. No setting fell below the bound. \Cref{tab:inverse} has the groups.
+
+\subsection{Black-Box Functions (hashes 08:25:47, outputs from 08:25:48)}
+\emph{Setting.} Design set: dimension 10, instances 1 and 2. Test set: all 24 functions, dimensions 5 and 10 with instances 11 and 12, dimension 20 with instance 11, new starting points. For each start and each scale $.1,.3,1,3$, one quadratic is fitted to $4q$ isotropic samples and predicts four proposals that were not sampled. Reference from $2^{18}$ other draws, $N$ up to $2^{17}$. Gain is the mean candidate minus the best of $N$. Error is $|\ln(\text{predicted gain}/\text{measured gain})|$.
+\begin{itemize}
+\item B1. $R^2\ge.95$: median error at most .06 at $N=2^{10}$ and .10 at $2^{17}$.
+\item B2. Same cells, $2^{10}$: closer than mean and variance in at least 80\%, and closer than slope only in at least 80\%.
+\item B3. $R^2\ge.95$, pairs that differ only in direction: the law's median error of the difference is at most half that of each of the two others at $2^{10}$ and $2^{17}$. With $B_a$ the measured and $\widehat B_a$ the predicted mean best cost of proposal $a$, the error is $|(\widehat B_a-\widehat B_{a'})-(B_a-B_{a'})|/g$, where $g$ is the measured gain at the same $N$ of the isotropic proposal that the fit used.
+\item B4. Same pairs with a measured difference above 5\% in the unit of B3: the law has the right sign at $2^{10}$ in at least 95\%.
+\item B5. For $R^2<.95$ the law's median error at $2^{10}$ is at least 3 times that for $R^2\ge.95$.
+\end{itemize}
+Reported without a line: the gain from choosing a proposal by each forecast, and errors for $R^2$ below .8 and by proposal. In the design runs the law did not choose better than slope or the lowest sample, so we did not plan to claim a better algorithm. \emph{Outcome.} Pooled over dimensions, all pass: B1 .029 and .060; B2 87.9\% and 86.2\%; B3 .033 against .145 and .127, and .068 against .216 and .194; B4 96.8\%; B5 12.9 times. By dimension, which we looked at after the test, B4 fails at dimension 5 (\cref{tab:bbob}).
+
+\subsection{Rules Scored with the Integer Count}\label{app:integer}
+The rules did not say whether the count is $N_0$ or $N^*=\lceil N_0\rceil$. The code compared with $N_0$. \Cref{tab:integer} scores every rule about counts both ways (the second after the tests). Three lines fail with $N^*$. They all limit the largest error over single problems, and the problems that break them need at most four draws, where rounding alone moves $\log_2N$ by up to $0.58$.
+\begin{table}[h]
+\caption{Rules about counts, scored with the real-valued count (as run) and with the integer count (after the tests). Bits.}
+\label{tab:integer}
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Rule and line & Quantity & With $N_0$ & With $N^*$ \\ \midrule
+M1, shortfall $\le.02$ & count below the bound & none & none \\
+M2, $\le.05$ and $\le.35$ & median, largest error & 0.018, 0.141 & 0.023, \textbf{0.552} \\
+M3, $\ge95\%$ and $\ge90\%$ & closer than the others & 99.4\%, 98.4\% & 98.9\%, 97.4\% \\
+M4, $\le.3$ & largest excess over the bound & $-0.156$ & \textbf{0.388} \\
+M5, $\le.1$ and all & mean error of difference, signs & 0.022, all & 0.034, all \\
+M6a, $\le.1$ & mean error of difference & 0.025 & 0.036 \\
+M6b, all & signs & 1,531 of 1,531 & 1,527 of 1,527 \\
+M6c, $\le.05$ and $\le.35$ & median, largest error & 0.018, 0.141 & 0.024, \textbf{0.565} \\
+L1, $\le.25$ and $\le1$ & median, 95th percentile & 0.088, 0.172 & 0.092, 0.171 \\
+L2, $\ge3$ and $\ge3$ & mean/var.\ and slope against law & 41.7, 25.3 times & 40.1, 24.3 times \\
+L3, $\le.3$ & median error of difference & 0.036 & 0.038 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{What the Hashes Do Not Cover}
+For the controlled test the hash list has the rule, the formula and the test script, not the script that scores the outputs. That script was saved in the same second as the hash list, before the outputs. For the black-box test the scoring script was written when most outputs already existed. It applies the lines above literally. For the inverse problems everything was hashed, including the data file and the scoring script. The $R^2$ bins of \cref{fig:bbob} were chosen after the test, except for the threshold $.95$. For M6 everything was hashed. Hashes were kept on our own machine and not registered with a third party, so they document our procedure but do not prove it.
+
+\begin{table}[h]
+\caption{SHA-256 hashes recorded before each test.}
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Test & File & SHA-256 \\ \midrule
+Controlled & \texttt{law.py} & \texttt{\scriptsize 9e8fb75991a80d9f735ffeb42be57441d5be7e1dcb0ea8292f0aa6ef08cff45f} \\
+ & \texttt{sweep.py} & \texttt{\scriptsize 29627f84ede1a495bdb64e68e21c43758fabac0014930693c68e737b03e0f8f7} \\
+ & \texttt{PROTOCOL.md} & \texttt{\scriptsize 6ca54af4bd2dd826b2bd092789e2aac979e92556a439bd3e7740e2513a025575} \\
+Controlled, & \texttt{run6.py} & \texttt{\scriptsize 57405eb3a9a9dc4c9f1ca4b2c45470cbf7e00317387440cf9e29b90be6cad9c5} \\
+\quad same & \texttt{verdict6.py} & \texttt{\scriptsize 02d7b2f55ffa0d2c4d73bc64817ab31abfba496f2b1a04943aae0d42453d1e63} \\
+\quad proposal & \texttt{PROTOCOL.md} & \texttt{\scriptsize 77ffe0f8dbc50770cd45cbe43faeadc1289981447d920a4b03c1789190092925} \\
+Inverse & \texttt{run.py} & \texttt{\scriptsize f85951368969b27a53346d7df9597271c68eca7bd920f293f9fb86645ddce835} \\
+ & \texttt{verdict.py} & \texttt{\scriptsize fe07c89459508164d448ca396472c4908e8b7a1a884e97c684893614e73f424f} \\
+ & \texttt{law.py} & \texttt{\scriptsize 9e8fb75991a80d9f735ffeb42be57441d5be7e1dcb0ea8292f0aa6ef08cff45f} \\
+ & \texttt{exact2.py} & \texttt{\scriptsize 194c9546db3f8fe44f34115214946a7e85c70efee9b4549a2a7eb5dc114095b0} \\
+ & \texttt{images.npz} & \texttt{\scriptsize 1048c3cd4cc04f038a2f8cffa70d0f2a4ba120e9cf365037c1ec1ad734368e6e} \\
+ & \texttt{PROTOCOL.md} & \texttt{\scriptsize c398dbf122c40d6019c9e1705d955d28079c3cac7d0d5fecd95d064dc35bae5f} \\
+Black-box & \texttt{run3.py} & \texttt{\scriptsize 8d6d6b964e2608ab15ed530901ebd287e60174bd95704dcd6a7e368b43089f59} \\
+ & \texttt{summ3.py} & \texttt{\scriptsize c1681703007ad55a85b9cadaa4711e12491a38c0e671a8b151e0196f258ba984} \\
+ & \texttt{PROTOCOL.md} & \texttt{\scriptsize 09a4e7c793df84f12095a186e8a198203c8843466f4a3b9dec97d935f9e87746} \\
+Diffusion gate & \texttt{GATE.md} & \texttt{\scriptsize af03dc736d892e20a106bd2c9cdb7b5e66976549cc322fe1fd98280cae2ef98a} \\
+ & \texttt{gate.py} & \texttt{\scriptsize 20548cc272b5153ceb19dc94929a05902d1c7c6819b7c65806123bf51768965d} \\
+ & \texttt{gate\_verdict.py} & \texttt{\scriptsize 180e17d80f18cb64f92771ea9a09e398b6f2ef2f0e845adff8cd141c43d9fbef} \\
+ & \texttt{run3.py} & \texttt{\scriptsize 8d6d6b964e2608ab15ed530901ebd287e60174bd95704dcd6a7e368b43089f59} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Numerical Details}
+\subsection{How the Reference Counts Are Computed}\label{app:truth}
+\textbf{Controlled problems.} $F(y)=P(D\le y)$ is the inverse Laplace transform of $\E e^{-zD}/z$. We integrate along a parabola through the saddle point of the integrand, with 161 to 201 nodes that are dense near the saddle point, and evaluate $F$ on a grid of $y$. The first run used 580 points. The finer grid has steps of $0.1/\beta$ within $60/\beta$ of the target and 290 further points outside. Then $M(N)=\int_0^\infty(1-F)^Ndy$ is a trapezoidal sum, and $N_0$ is the root of $M(N)=t$ in $\ln N$. Refining the grid changed no count by more than 0.018 bits.
+
+\textbf{Inverse problems.} From a block of $L=2^{16}$ draws with sorted costs $c_{(1)}\le\dots\le c_{(L)}$ we estimate $M(N)$ by $\sum_i\binom{L-i}{N-1}c_{(i)}/\binom LN$, the mean lowest cost of $N$ of them drawn without replacement, with Gamma functions for $N$ that are not integers. The sum stops at $i=L-\lceil N\rceil+1$, so all weights are positive, and we divide by their sum. We do this at $\log_2N=0,\frac14,\dots,15$, average over 32 blocks and interpolate linearly to find $N_0$. The standard error comes from the spread of the 32 blocks, divided by the slope of the curve. We checked these counts against contour integrals twice. During the test, 173 settings with $k\le100$ were chosen by position in the grid. The absolute difference is 0.004 bits in the median, 0.10 at the 95th percentile and 0.28 at most (at a count of $2^{14.1}$, where the standard error is 0.14). After the test we took 396 scored settings, up to twelve for each combination of data, operator and prior, evenly spaced in the count, with $k$ from 49 to 756. The absolute difference is 0.021 bits in the median and 0.18 at the 95th percentile. It grows with the count as the standard error does, from a median of 0.009 below $2^9$ to 0.080 above $2^{12}$. The signed median is below 0.001. Against the integrals the law's error is 0.069 bits in the median, 0.11 at the 95th percentile and 0.13 at most, and does not grow with $k$. So part of the 0.088 bits in the text is noise of the sampled reference.
+
+\textbf{Uncertainty of the medians.} The 4,477 settings come from 36 images. Resampling images gives 95\% intervals of $[0.086,0.090]$ for the law's median error, $[0.16,0.18]$ for its 95th percentile, $[1.9,2.6]$ for the median error of slope only and $[3.5,3.9]$ for mean and variance.
+
+\textbf{Black-box functions.} The same estimator is applied to one block of $2^{18}$ draws. At $N=2^{17}$ the block holds only two disjoint groups of size $N$, so single values at $2^{17}$ are noisy and we read only medians over many cells. We drew the whole reference a second time from independent samples, after the test. For $R^2\ge.95$ the two log gains differ by 0.003 in the median at $2^{10}$ and by 0.014 at $2^{17}$ (90th percentiles 0.011 and 0.070), and the law's median errors against the second reference are 0.029 and 0.060, the same as before.
+
+\textbf{Checks of (iii) at large $\lambda$.} On 310 random problems the remainder of (iii) times $1+\lambda^2$ lies in $[-0.22,0.69]$. They have $k$ log-uniform from 1 to 400, $\log_{10}v_i$ uniform on $[-a,0]$ with $a$ uniform on $[0,5]$, $\log_{10}u_i^2$ uniform on $[-a-2,3]$ with a random share of the $u_i$ set to zero, $\log_{10}(t/\E D)$ uniform on $[-3,-0.02]$, and $0.5<I<600$, with $\lambda$ up to 40.
+
+\textbf{Figures 1 and 2.} $k=12$, $p_i\propto10^{-1.5(i-1)/11}$ with $\sum_ip_i=1$, $|u|=1$ and $\eta=\frac12$. \Cref{fig:one}b uses $\sigma^2=0.35$ and $u_i^2=0.3$ for the three largest $p_i$ and $0.1/9$ for the others (aligned), or the same values in reverse order (misaligned). \Cref{fig:scale} puts $u$ on the largest $p_i$, on the smallest, or sets all $u_i^2=1/12$.
+
+\subsection{General Quadratics and Fixed $N$}\label{app:general}
+Let $c(z)=c_0+g^\top z+\frac12z^\top Hz$ with $z$ standard Gaussian and $H$ symmetric with eigenvalues $h_i$, not necessarily positive; $g_i$ are the components of $g$ in the eigenbasis. For $0<b<b_{\max}$, where $b_{\max}=\infty$ if $H\succeq0$ and $b_{\max}=1/|\min_ih_i|$ otherwise, put $Q_i=1+bh_i$. Then
+\begin{equation}\label{eq:gen}
+\begin{aligned}
+y(b)&=c_0+\sum_i\Bigl(\frac{h_i}{2Q_i}-\frac{bg_i^2}{Q_i}+\frac{b^2g_i^2h_i}{2Q_i^2}\Bigr),\qquad
+s^2(b)=\sum_i\Bigl(\frac{h_i^2}{2Q_i^2}+\frac{g_i^2}{Q_i^3}\Bigr),\\
+I(b)&=b\,(c_0-y(b))+\frac12\sum_i\ln Q_i-\frac{b^2}2\sum_i\frac{g_i^2}{Q_i},\qquad\lambda(b)=b\,s(b).
+\end{aligned}
+\end{equation}
+For $h_i>0$ this is the setting of \cref{thm:count}, for $h_i\ge0$ that of \cref{app:linear}. With a negative $h_i$ the cost has no minimum, $y(b)\to-\infty$ as $b\to b_{\max}$, and part (i) still holds, but (iii) and (iv) do not: for $c=-z^2$ in one dimension the remainder tends to $\frac12(1-\ln2)=0.15$ nats as the target decreases, although $\lambda\to\infty$, and $\lambda$ grows in proportion to $I$. We have no proof of (ii) in this case. The remainder is smaller when several directions share the negative curvature: for $-\sum_{i\le m}z_i^2$ it tends to a limit of about $1/(6m)$.
+
+\emph{Gain at fixed $N$.} We evaluate $\ln\widehat N(b)$ from \eqref{eq:law} and $y(b)$ on 6,000 values of $b$, equally spaced in $\ln b$, make $\ln\widehat N$ nondecreasing by a running maximum, and interpolate to find the target $y$ that $N$ draws reach. The predicted gain is $\E c-y$ with $\E c=c_0+\frac12\sum_ih_i$. The two other forecasts predict the gain as the expected maximum of $N$ standard normals times $(\sum_i(g_i^2+\frac12h_i^2))^{1/2}$ (mean and variance) or times $|g|$ (slope only).
+
+\subsection{Black-Box Setup and Where the Error Comes From}\label{app:bbob}
+\textbf{Setup.} Let $n$ be the dimension and $m=4q$, $q=\frac12(n+1)(n+2)$. The start is uniform in $[-4,4]^n$. The model's step is the Newton step of the fitted quadratic with each curvature $h_i$ replaced by $\max(|h_i|,10^{-3}\max_j|h_j|)$, shortened to length $1.5\sqrt n$ if it is longer. Three proposals have the covariance spectrum $10^0,\dots,10^{-2}$, equally spaced in the logarithm and scaled to mean one. They differ in the direction of the axes: the longest along the model's step and the rest random; all random; the shortest along the model's step and the rest random. The fourth proposal is isotropic in a random subspace of dimension $\max(2,\lfloor n/4\rfloor)$ with the same total variance. The pilot reference fits a generalized Pareto distribution by maximum likelihood to the lowest fifth of the $m$ scores of the proposal itself, with shape at most $0.45$, and extrapolates it. For the inverse problems it does the same with 1,024 scores.
+
+\textbf{Error by source and group} (after the test). We repeated all fits with the same random numbers and then measured best of $N$ on the fitted quadratic instead of the function. \Cref{tab:source} shows that the law differs little from what the fitted quadratic does, and that the fitted quadratic differs from the function by as much as the law does. In signed form the log error of the law is the sum of two parts, law against fitted quadratic and fitted quadratic against function. For $R^2\ge.95$ the second part is the larger one in 86\% of the cells at $2^{10}$ and in all cells whose total error exceeds 0.1; at $2^{17}$ the shares are 83\% and 99\%. The $R^2$ of the rule is measured on the $m$ samples of the fit. On $m$ fresh samples it is 0.997 in the median and at least 0.93 in 95\% of the 283 fits with $R^2\ge.95$. Over all cells the rank correlation between the error and $1-R^2$ is 0.76.
+
+\textbf{Three moments on the same fits} (after the test). The shifted gamma forecast of \cref{app:extra}, applied to the same fitted quadratics, does nearly as well as the law here. For $R^2\ge.95$ its median error is 0.046 at $2^{10}$ and 0.074 at $2^{17}$, against 0.029 and 0.060, and each of the two is the closer one in about half of the cells. For $R^2<.95$ the medians are 0.39 and 0.46 against 0.37 and 0.49, and three moments is closer in 60\% and 64\% of the cells.
+\begin{table}[h]
+\caption{Black-box functions after the test: absolute error of the log gain by group. ``Fit'' is the median error of the fitted quadratic's own best-of-$N$ against the function; ``law vs.\ fit'' is the median error of the law against the fitted quadratic. $f_1$ (sphere) is a quadratic. $f_5$ is linear up to a boundary in each coordinate and constant beyond it.}
+\label{tab:source}
+\centering\footnotesize\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+& & \multicolumn{5}{c}{$N=2^{10}$} & \multicolumn{4}{c}{$N=2^{17}$} \\
+\cmidrule(lr){3-7}\cmidrule(l){8-11}
+& Cells & Law & 90\% & $>0.2$ & Fit & Law vs.\ fit & Law & 90\% & Fit & Law vs.\ fit \\ \midrule
+$R^2\ge.95$ & 1,132 & .029 & .253 & 13.2\% & .028 & .003 & .060 & .359 & .069 & .014 \\
+\quad without $f_1$, $f_5$ & 972 & .042 & .265 & 14.6\% & .042 & .003 & .072 & .391 & .079 & .013 \\
+\quad $.95\le R^2<.999$ & 600 & .086 & .323 & 23.2\% & .084 & .002 & .129 & .513 & .135 & .009 \\
+\quad $R^2\ge.999$ & 532 & .009 & .063 & 1.9\% & .009 & .004 & .030 & .120 & .042 & .022 \\
+\quad long axis along the step & 283 & .046 & .302 & 17.0\% & .042 & .004 & .078 & .416 & .079 & .019 \\
+\quad random axes & 283 & .021 & .196 & 9.5\% & .020 & .004 & .057 & .311 & .062 & .016 \\
+\quad short axis along the step & 283 & .021 & .244 & 11.3\% & .023 & .003 & .047 & .332 & .060 & .015 \\
+\quad random subspace & 283 & .036 & .258 & 14.8\% & .038 & .002 & .069 & .387 & .079 & .008 \\
+\quad fit convex & 388 & .016 & .167 & 8.2\% & .015 & .002 & .041 & .213 & .048 & .007 \\
+\quad fit with negative curvature & 744 & .041 & .281 & 15.7\% & .040 & .004 & .074 & .445 & .088 & .018 \\
+$R^2<.95$ & 788 & .370 & 1.095 & 71.4\% & .324 & .010 & .490 & 1.434 & .471 & .023 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{What Each Ingredient of the Formula Contributes}\label{app:ablation}
+\Cref{tab:ablation} takes the formula apart, after the tests. The leading exponent alone is far off. The usual inversion $N=1/P(D\le t)$ misses by 0.7 to 0.8 bits, not far from $\gamma/\ln2=0.83$, because it aims at the chance of one success and not at the mean of the minimum. With $\gamma$ subtracted, the exact probability is \emph{less} accurate than the formula. By \cref{app:leading} the formula has two errors of order $\lambda^{-2}$, one from the tail and one from the minimum. They have opposite signs and partly cancel, and the exact probability removes only the first. Subtracting $\gamma$ but keeping the large-$\lambda$ prefactor $\lambda\sqrt{2\pi}$ fails at small $\lambda$. The maximum with $\ell(I)$ matters for the controlled problems only.
+\begin{table}[h]
+\caption{Absolute errors in bits of variants of the formula. $^*$On the 396 settings with an integral reference (\cref{app:truth}).}
+\label{tab:ablation}
+\centering\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{Controlled (1,184)} & \multicolumn{3}{c}{Inverse (4,477)} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+$\ln\widehat N$ & median & 95\% & max & median & 95\% & max \\ \midrule
+$\max\{\ell(I),I-\ln G(\lambda)-\gamma\}$ (law) & 0.018 & 0.114 & 0.141 & 0.088 & 0.172 & 0.534 \\
+$I-\ln G(\lambda)-\gamma$ & 0.024 & 0.224 & 0.478 & 0.088 & 0.172 & 0.534 \\
+$I$ & 2.333 & 3.715 & 4.434 & 2.006 & 2.440 & 2.948 \\
+$I+\ln(1+\lambda)$ & 0.278 & 0.371 & 0.573 & 0.253 & 0.363 & 0.726 \\
+$I-\ln G(\lambda)$, that is $N\approx1/P(D\le t)$ & 0.809 & 0.834 & 0.836 & 0.747 & 0.885 & 1.195 \\
+$-\ln P(D\le t)$, exact & 0.732 & 0.819 & 0.827 & 0.689$^*$ & 0.763$^*$ & 0.773$^*$ \\
+$-\ln P(D\le t)-\gamma$, exact & 0.100 & 0.629 & 1.103 & 0.143$^*$ & 0.256$^*$ & 0.477$^*$ \\
+$I+\ln(\lambda\sqrt{2\pi})$ & 0.688 & 0.815 & 0.825 & 0.554 & 0.747 & 1.079 \\
+$I+\ln(\lambda\sqrt{2\pi})-\gamma$ & 0.145 & 0.865 & 1.357 & 0.278 & 0.404 & 0.690 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Additional Results}\label{app:more}
+\begin{table}[h]
+\caption{Linear inverse problems: median absolute error in bits, by group. $n$ is the number of settings with counts between $2^6$ and $2^{15}$.}
+\label{tab:inverse}
+\centering\footnotesize\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+& & $n$ & Law & Law, 95\% & Lower bound & Slope only & Mean/var. & 1,024 samples \\ \midrule
+Data & CIFAR-10 & 1,483 & 0.089 & 0.17 & 0.588 & 1.913 & 3.587 & 1.112 \\
+ & Fashion-MNIST & 1,561 & 0.086 & 0.17 & 0.544 & 2.821 & 3.898 & 1.373 \\
+ & OrganAMNIST & 1,433 & 0.090 & 0.17 & 0.586 & 2.095 & 3.535 & 0.883 \\
+Operator & Partial Fourier & 898 & 0.089 & 0.15 & 0.466 & 3.290 & 4.291 & 0.903 \\
+ & Random projection & 1,361 & 0.084 & 0.17 & 0.633 & 1.375 & 2.854 & 1.099 \\
+ & Motion blur & 1,058 & 0.091 & 0.18 & 0.535 & 2.330 & 4.051 & 1.528 \\
+ & 4-fold downsampling & 1,160 & 0.090 & 0.17 & 0.575 & 1.854 & 3.571 & 1.036 \\
+Prior & Data covariance & 2,115 & 0.090 & 0.15 & 0.483 & 3.361 & 4.733 & 1.127 \\
+ & Mat\'ern & 1,668 & 0.084 & 0.18 & 0.593 & 2.075 & 3.269 & 0.993 \\
+ & White & 694 & 0.097 & 0.19 & 0.859 & 0.487 & 1.061 & 1.232 \\
+Step fraction & 0.05 & 689 & 0.096 & 0.18 & 0.655 & 0.402 & 1.049 & 0.774 \\
+ & 0.1 & 570 & 0.084 & 0.17 & 0.663 & 0.950 & 2.226 & 1.181 \\
+ & 0.2 & 915 & 0.088 & 0.13 & 0.564 & 1.363 & 1.980 & 0.640 \\
+ & 0.4 & 1,000 & 0.086 & 0.18 & 0.606 & 3.283 & 4.324 & 1.483 \\
+ & 0.7 & 748 & 0.090 & 0.15 & 0.456 & 4.188 & 5.088 & 1.382 \\
+ & 1.0 & 555 & 0.088 & 0.18 & 0.502 & 4.793 & 5.957 & 2.681 \\
+Scale & 0.03 & 671 & 0.090 & 0.19 & 0.723 & 1.695 & 1.914 & 1.153 \\
+ & 0.1 & 981 & 0.090 & 0.16 & 0.602 & 1.744 & 2.417 & 0.882 \\
+ & 0.3 & 1,350 & 0.088 & 0.17 & 0.531 & 2.370 & 3.903 & 0.976 \\
+ & 1.0 & 1,475 & 0.086 & 0.17 & 0.496 & 2.857 & 5.282 & 1.529 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[h]
+\caption{Black-box functions: outcome by dimension, looked at after the test. Median error of the log gain at $N=2^{10}$ for cells with $R^2\ge.95$; direction is the share of right signs for pairs that differ only in direction by more than 5\%.}
+\label{tab:bbob}
+\centering\small
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& Cells & Law & Slope only & Mean/var. & Law, $R^2<.95$ & \multicolumn{3}{c}{Direction: law / slope / mean/var.} \\ \midrule
+Pooled & 1,132 & .029 & .232 & .302 & .370 & \quad 96.8\% & 97.0\% & 94.7\% \\
+5-D & 452 & .034 & .290 & .405 & .441 & \textbf{94.6\%} & 94.2\% & 90.8\% \\
+10-D & 448 & .026 & .210 & .291 & .371 & 97.4\% & 98.9\% & 96.3\% \\
+20-D & 232 & .022 & .177 & .197 & .275 & 100.0\% & 98.5\% & 99.3\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Two Forecasts Added after the Tests}\label{app:extra}
+These were not in the rules. We added them because they are the strongest analytic alternatives we know.
+
+\emph{Three moments} replaces $D$ by a shifted gamma variable with the same mean, variance and third cumulant $8\sum_i(v_i^3+3u_i^2v_i^2)$, a classical approximation for quadratic forms, and computes the expected minimum of $N$ draws from it. \emph{Quality gain} is the single-generation gain of \citet[Eq.~17]{akimoto2020quality} with one parent: $\E D+g\,\E\xi_{1:N}+\frac h2(\E\xi_{1:N}^2-1)$, where $\xi_{1:N}$ is the lowest of $N$ standard normals, $g=2(\sum u_i^2v_i)^{1/2}$ and $h=2\sum u_i^2v_i^2/\sum u_i^2v_i$. We solve both for $N$. If a forecast never reaches the target we count it as 60 bits, as in the rule for the inverse problems.
+
+\begin{table}[h]
+\caption{Inverse problems, 4,477 settings: median absolute error in bits by step length for the forecasts added after the test. ``Unreachable'' is the share of settings in which the forecast never reaches the target although sampling did.}
+\label{tab:extra}
+\centering\small
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& \multicolumn{6}{c}{Fraction of the full step} & All & Unreachable \\
+& .05 & .1 & .2 & .4 & .7 & 1 & & \\ \midrule
+Law & .096 & .084 & .088 & .086 & .090 & .088 & .088 & 0\% \\
+Three moments & \textbf{.043} & .130 & .093 & .364 & 2.43 & 8.13 & .546 & 24.0\% \\
+Quality gain & .793 & 3.95 & 1.80 & 11.3 & 50.3 & 49.6 & 46.7 & 57.7\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+The law is closer than three moments in 71.7\% of the settings and closer than quality gain in 94.1\%. Where quality gain does reach the target (1,892 settings) its median error is $0.54$ bits, against $0.09$ for the law. It leaves out the fluctuations across the gradient. We think that this is why it fails for large improvements. On the controlled problems three moments never reaches the target in 60.6\% of the cases, and quality gain in 80.1\%. For pairs with the same proposal and a different image the median error of the difference is $0.549$ bits for three moments and $1.23$ for quality gain. For short steps on problems like these, three moments is a good choice.
+
+\subsection{Further Comparisons}
+\textbf{Small counts.} Of the 10,340 settings in which sampling reached the target, 5,863 have counts below $2^6$ and lie outside the rule. There the law's error is 0.109 bits in the median and 0.132 at the 95th percentile, against 0.198 and 1.40 for slope only, 0.355 and 2.14 for mean and variance and 0.210 and 1.44 for 1,024 pilot samples.
+
+\textbf{Same image, different prior} (after the test). In 465 pairs of inverse problems that share the observation and scale but not the prior covariance, counts differ by 3.6 bits in the median and up to 8.6. The median error of the predicted difference is 0.057 bits for the law, 2.02 for slope only and 1.64 for mean and variance.
+
+\textbf{Compute.} All tests run on eight CPU cores: about two minutes for each set of controlled problems, seven for the black-box functions and three for the inverse problems. The diffusion study used one GPU for twelve minutes.
+
+\section{Diffusion Noise Search: a Gate That Failed}\label{app:gate}
+\textbf{Rule} (hashes 18:06:53, run 18:19--18:31). Generator: SD-Turbo, one step, $512\times512$, 32-bit arithmetic. Cost: minus the ImageReward score. Search space: $z(a)=(z_0+\sum_{j\le12}a_je_j)/\sqrt{1+|a|^2}$ with independent standard Gaussian noise $z_0,e_j$ and $a=s\,g$, $g$ standard Gaussian. Three prompts with one $z_0$ each, scales $s=.025,.05,.1,.2$. Each cell fits one quadratic (91 coefficients) to 364 samples and keeps 200 more to check it. The gate passes if at one scale (G1) at least two of three prompts have $R^2\ge.95$, with at least $.9$ on the held-out samples, and (G2) on those prompts the gains predicted by slope only and by the law differ by at least 10\% in the median over four proposals and $N=16,128,1{,}024$. If it fails we stop: no other model, no other scale, no moved line.
+
+\textbf{Outcome.} It failed at G1 (\cref{tab:gate}). Scores were exactly repeatable, so the poor fit is not evaluation noise. Even at the smallest scale the reward is not close to a quadratic in these directions. We did not study why.
+\begin{table}[h]
+\caption{Diffusion gate: $R^2$ of the quadratic fit (held-out samples in brackets). The line is $.95$.}
+\label{tab:gate}
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Prompt & $s=.025$ & $s=.05$ & $s=.1$ & $s=.2$ \\ \midrule
+``a red cube on top of a blue sphere'' & .74 (.60) & .58 (.15) & .50 (.18) & .32 ($-$.09) \\
+``a photo of a brown dog wearing a green hat'' & .56 (.25) & .41 (.09) & .49 ($-$.09) & .45 (.26) \\
+``an oil painting of a lighthouse in a storm at night'' & .43 (.35) & .53 (.35) & .51 (.24) & .43 (.29) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{A Small Network, and Two Early Failures}\label{app:net}
+These runs came before the tests above and had no rules fixed in advance. We report them because part of them failed.
+
+\textbf{Small network.} A two-layer network with 1,810 weights was trained on $8\times8$ digits and then adapted to shifted, noisy digits by random search in the eight leading curvature directions. The law gets the gradient and the Gauss--Newton curvature at the starting weights. We counted draws until the best of $N$ reached 80\% of the gain of a target step, for six seeds, two step sizes and three angles between the proposal's long axis and the best direction. For the small step the count grows from 2.1 bits at $0^\circ$ to 3.6 at $45^\circ$, and at $90^\circ$ no run reached the target within 4,096 draws. There are 18 runs per step size. For the small step sampling reached the target in 12 of them, all with forecasts from all three methods, and the mean errors are 0.24 bits for the law, 0.34 for slope only and 0.40 for mean and variance. For the full step sampling reached the target in 14 runs, but all three forecasts exist for only 7, with mean errors of 1.65, 2.41 and 3.04 bits. At the full step the law declared targets out of reach that sampling did reach (6 of 12 runs at $0^\circ$ and $45^\circ$). A likely reason is that a quadratic at the starting point overstates the curvature over a wide proposal. We did not test this.
+
+\textbf{A language model.} In an eight-dimensional weight subspace of a 0.5B-parameter language model, turning a proposal of fixed spectrum by $90^\circ$ raised the number of draws from 4--8 to 128--512 on three tasks. So alignment matters there too. The predicted counts at $90^\circ$ were 2 to 8, too low by a factor of tens. The target steps cut the loss by 7\% to 66\%, and the error remained at the small end. We did not check how well a quadratic describes the loss over the proposal, we did not find the cause, and we make no claim about language models.
+
+\textbf{All weights.} For isotropic perturbations of all weights the law was barely better than slope only (median error of the gain 4\% against 9\% on the small network, 6\% against 8.5\% on the language model). A likely reason is that the steps are so small that the cost is almost linear.

@@ -1,0 +1,19 @@
+\begin{tikzpicture}[font=\footnotesize,>=stealth,node distance=0pt]
+\tikzset{b/.style={draw,rounded corners=1.5pt,inner sep=2.5pt,align=center},s/.style={b,fill=black!8}}
+\node[anchor=west] at (-0.95,2.0) {(a) \emph{Three ways to read a replay}};
+\node[b,text width=1.45cm] (r) at (0,0.35) {one replay\\of a whole\\motion};
+\node[b,text width=1.8cm] (a) at (2.75,1.3) {\textbf{selected}\\keep or drop};
+\node[b,text width=1.8cm] (sc) at (2.75,0.35) {\textbf{scored}\\$\|e_j\|^2$};
+\node[s,text width=1.8cm] (v) at (2.75,-0.6) {\textbf{signed}\\errors $e_j$};
+\foreach \n in {a,sc,v} \draw[->] (r.east) -- (\n.west);
+\node[anchor=west,align=left] at (3.85,1.3) {at most one bit;\\$\ge\frac12R_0\log_2\frac1\eta$ replays};
+\node[anchor=west,align=left] at (3.85,0.35) {per further replay at most\\one number per window};
+\node[anchor=west,align=left] at (3.85,-0.6) {up to 420 signed\\numbers per window};
+\node[anchor=west] at (-0.95,-1.5) {(b) \emph{The editor}};
+\node[b] (p) at (0,-2.25) {one edit,\\$M$ replays};
+\node[s,text width=1.8cm] (e) at (2.75,-2.25) {errors $e_j$ of\\all windows};
+\node[b,text width=2.45cm] (q) at (5.55,-2.25) {one least-squares\\solve for all knots};
+\draw[->] (p) -- (e); \draw[->] (e) -- (q);
+\draw[->] (q.south) -- ++(0,-0.3) -| (p.south);
+\node at (2.75,-3.18) {one candidate per round; kept if it is better};
+\end{tikzpicture}

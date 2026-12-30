@@ -1,0 +1,47 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{tikz}
+\usepackage{microtype,graphicx,booktabs,amsmath,amssymb,amsthm,mathtools,xcolor,enumitem}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+\usepackage{icml2026}
+\usepackage[capitalize,noabbrev]{cleveref}
+\input{numbers}
+\input{numbers2}
+\input{numbers9}
+\input{second}
+\input{auto10}
+\input{numbers10}
+\input{ident10}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb{E}}\newcommand{\R}{\mathbb{R}}\newcommand{\T}{^{\top}}
+\DeclareMathOperator{\tr}{tr}
+\setlist{nosep,leftmargin=1.2em}
+\icmltitlerunning{What Is One Replay Worth?}
+\begin{document}
+\twocolumn[
+\icmltitle{What Is One Replay Worth?\\Signed Errors Against Search for Humanoid Motion Commands}
+\begin{icmlauthorlist}\icmlauthor{Anonymous Authors}{anon}\end{icmlauthorlist}
+\icmlaffiliation{anon}{Anonymous Institution}
+\icmlcorrespondingauthor{Anonymous}{anon@example.com}
+\icmlkeywords{humanoid control, test-time compute, information, iterative learning control, zeroth-order search}
+\vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+\Abstract{}
+\end{abstract}
+\input{body1}
+\input{body2}
+\input{body3}
+\input{body4}
+\input{body5}
+\input{body6}
+\input{body7}
+\bibliography{refs}
+\bibliographystyle{icml2026}
+\newpage\appendix\onecolumn
+\input{appendix}
+\end{document}

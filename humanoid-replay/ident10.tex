@@ -1,0 +1,23 @@
+\renewcommand{\IdentText}{\Cref{tab:ident} shows that this correlation is strong. On data recorded with feedback, the networks trained on such data predict the error changes well, and those trained without it badly. On data recorded without feedback, which show the effect of the command alone, the order is reversed, and so it is in the editor. The recorded data are not worthless: if the random offsets serve as instruments \citep{gilson2005instrumental}, the data with feedback yield a constant matrix as good as the one from data without it. Our networks are trained on branches without feedback.}
+\newcommand{\IdentTable}{\begin{table}[t]
+\caption{\textbf{Learning the response from data with and without feedback.} Share of the error changes that a response explains on held-out windows recorded with (on) and without (off) feedback, and global error that Ours-20 leaves with it (cm, 60 motions of the second test, three seeds).}
+\label{tab:ident}
+\vskip 0.05in
+\centering\footnotesize\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{HoloMotion} & \multicolumn{3}{c}{Humanoid-GPT}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Trained on & on & off & cm & on & off & cm\\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Network, least squares}}\\
+\quad feedback on & 57\% & 10\% & 8.1 & 36\% & 2\% & 18.1\\
+\quad feedback off & 8\% & 29\% & 6.7 & 10\% & 16\% & 10.1\\
+\multicolumn{7}{@{}l}{\emph{Constant matrix}}\\
+\quad on, least squares & 48\% & $-1$\% & 10.6 & 30\% & $-8$\% & 25.0\\
+\quad on, instruments & $-6$\% & 15\% & 8.0 & 4\% & 10\% & 15.3\\
+\quad off, least squares & $-7$\% & 15\% & 7.9 & 4\% & 10\% & 14.8\\
+\bottomrule
+\end{tabular}
+\vskip -0.1in
+\end{table}}

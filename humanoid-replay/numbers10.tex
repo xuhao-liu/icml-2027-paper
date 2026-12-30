@@ -1,0 +1,263 @@
+\renewcommand{\Abstract}{Motion trackers let humanoid robots imitate a reference motion, but not exactly. Published test-time methods edit the reference by sampling: they simulate candidate edits, score them and keep the best. A simulated replay returns more than a score: the signed error of every body point at every time. We ask what one replay is worth. For a linear closed loop, scores of $q$ further replays, one per window, are worth at most $q$ signed numbers per window of a replay that we already have. If a replay only keeps or drops a candidate, halving the reducible cost takes at least $R_0/2$ replays, where $R_0$ is the effective number of degrees of freedom of the motion. On two simulated trackers the gap is wider. A correction from four signed numbers per window is about as good as one from all errors, but one from the scores of 64 further replays is hardly better than one from errors that a network predicts from the command. The scores have to be read through a learned response, which is not exact. Our editor replays the whole motion, corrects all windows in one least-squares solve from the signed errors, and repeats. Learning its response with the run-time feedback on improves the fit and spoils the edits. In a blind test on 60 motions, 50 replays lower the global error from 13.5 to 6.4\,cm and from 30.7 to 8.5\,cm. The best of three searches leaves 6.6 and 9.9\,cm with 13 times as many simulator steps at test time, a slightly lower local error and fewer falls. Five and four of ten frozen rules failed. On five simulated robots that differ from its model, the editor with eight executions leaves a lower global error than iterative learning control and search with as many.}
+\renewcommand{\IntroEditor}{We changed the editor twice, and tested each version on motions that no robot had been simulated on before code and rules were fixed. This paper reports the third test in full and the first two in the appendix. Fifty replays, 1{,}000 steps, bring the global error from 13.5 and 30.7\,cm to 6.4 and 8.5\,cm. The error of the best of three searches, which takes 13{,}380 steps per window, is 2\% higher on the first tracker, within the uncertainty, and 16\% higher on the second. Seven replays, 140 steps, leave 2\% and 12\% less than TTCO (\cref{sec:blind}).}
+\renewcommand{\IntroLimits}{Of ten rules five failed on the first tracker and four on the second. On the first, we cannot show that 50 replays beat window search, and 7 and 20 replays stay further behind it than we had allowed. By a score that also counts local error and falls, 50 replays do not beat it on either tracker. The other failures concern falls, local error, commands that depend too much on the start state, and progress over the second version. All results come from simulation. As a step towards hardware, the editor gets eight executions, one after another, on five simulated robots that differ from its model. Its global error is the lowest of six methods in all ten cases (\cref{sec:plant}).}
+\renewcommand{\IntroInfo}{We give several learners the same learned response and execute their corrections. Four signed projections per window of one replay are about as good as all errors. The scores of 64 further replays are hardly better than correcting errors that a network predicts from the command. They would nearly suffice if the response were exact, even with the noise of the replays. Scores have to be read through the response, and reading them without it is no better; signed errors only have to be corrected through it (\cref{sec:info}).}
+\renewcommand{\CandText}{Our first version solved \cref{eq:joint} for three values of $\lambda$, replayed all three commands and kept the best one. In the linear model rounds are worth more: one damped solve leaves the share $\lambda/(s^2+\lambda)$ of an error component with singular value $s$, and three rounds leave its third power. \Cref{sec:blind} compares both.}
+\renewcommand{\InfoText}{\Cref{tab:info} shows the results. \emph{Signed.} One projection per window misses 46\% and 37\% of the reachable reduction, two miss 14\% and 5\%, and four miss 4\% and 1\%. Executed on the trackers, the correction from four projections leaves 7.7 and 9.6\,cm and the one from all errors 7.5 and 9.6\,cm, against 9.6 and 13.3\,cm without edits. The horizontal offset at the start of the window, two numbers, misses 13\% and 4\%, and its correction leaves 7.6 and 9.6\,cm, nearly as good as all errors. This holds for one correction only: an editor that reads nothing but these offsets in every round leaves 10.1 and 14.8\,cm after 20 replays, against 7.9 and 10.5\,cm with all errors (\cref{app:info}).
+
+\emph{Scored.} Scores are worth far less than the theorem allows. With 64 further replays they miss at least 77\% and 83\%, and the corrections leave 8.3 and 11.2\,cm with the best of three probes. This is hardly better than not reading them: a network that sees only the command predicts 43\% and 45\% of the squared errors, and the correction of these predicted errors leaves 8.4 and 11.2\,cm. Scores and predicted errors together leave 8.0 and 11.0\,cm. The scores of 256 replays still miss 64\% and 63\% and leave 7.9 and 10.3\,cm.
+
+\emph{Why.} If we compute the scores of the same probes with the learned response instead of simulating them, the regression misses less than 1\%, with the noise of real replays added 3\% and 2\%, and with unchanged settings 19\% and 17\%. So neither noise nor the regression explains the failure. In the simulator the changes of the scores follow the predicted ones only loosely: their rank correlation is between 0.15 and 0.3 on HoloMotion and about 0.1 on Humanoid-GPT. Reading the scores without the response does not help. Two opposite edits give the derivative of a score along the edit, whatever the response is. A regression on 32 such pairs along three directions per window leaves 8.5 and 11.1\,cm at best, against 7.9 and 9.4\,cm with the signed errors along the same directions. Learners that also estimate the error of the response do worse (\cref{app:info}). A signed error has no such problem. It is measured, and the response is needed to correct it, not to read it.}
+\newcommand{\InfoRows}{Nothing (not edited) & 100 & 9.6 & 100 & 13.3\\
+\midrule
+All errors & 0 & 7.5 & 0 & 9.6\\
+8 leading projections & 1 & 7.7 & 1 & 9.6\\
+4 leading projections & 4 & 7.7 & 1 & 9.6\\
+2 leading projections & 14 & 7.9 & 5 & 9.6\\
+1 leading projection & 46 & 8.2 & 37 & 10.4\\
+4 random projections & 27 & 7.9 & 16 & 9.8\\
+Horizontal offset & 13 & 7.6 & 4 & 9.6\\
+\midrule
+Scores of 64 more replays & 77 & 8.3 & 83 & 11.2\\
+\quad computed with the response & 0 & 7.7 & 0 & 9.5\\
+\quad same, plus replay noise & 3 & 7.7 & 2 & 9.5\\
+Predicted errors only & 75 & 8.4 & 94 & 11.2\\}
+\renewcommand{\BlindText}{\Cref{tab:main,fig:budget} show the results and \cref{app:rules} the ten rules that we froze per tracker. Window search is the best of the three searches on both.
+
+\emph{Accuracy.} With 50 replays the ratio of the global error to window search is 0.86 [0.80, 0.93] on Humanoid-GPT and 0.98 [0.92, 1.05] on HoloMotion. Our main rule asked for an interval below 1 against each of the three searches; it holds on one tracker only. The error is 18\% and 28\% below TTCO and 22\% and 50\% below whole-motion search. The local error is 3\% and 7\% above that of window search; the rule allowed 5\%. The editor chooses commands by a score that adds three times the local error and a penalty for falls. By this score Ours-50 and window search do not differ, with ratios of 1.01 [0.94, 1.11] and 1.00 [0.94, 1.08] (\cref{app:third}). Our advantage is in global error only. In a split made after the test the ratio of the global error is 0.89 and 0.78 on the half with the smaller unedited error and 1.08 and 0.95 on the other half.
+
+\emph{Few replays.} Seven replays, 140 steps, leave 2\% and 12\% less global error than TTCO, at 1/94 of its steps, but more local error and on Humanoid-GPT more falls. They are 17\% and 6\% worse than window search, and twenty replays 7\% worse and 2\% better. Both rules on this failed on HoloMotion.
+
+\emph{Versions.} One candidate per round leaves 7\% and 11\% less error than the best of three after 20 replays, with slightly more falls, and 2\% more after 50. Against the second version the error after 20 is only 1\% and 3\% lower; this rule failed on both trackers (\cref{app:third}).
+
+\emph{Other uses of signed errors.} Model-based ILC, which starts from a single response matrix for all states, leaves 9.3 and 18.0\,cm. With the same replays the learned response leaves 24\% and 46\% less. Planning in the response from one replay leaves 10.6 and 17.1\,cm with the best of twelve settings. 
+
+\emph{Falls.} HoloMotion falls in 8.1\% of the replays without edits, nearly always on the same five clips. There Ours-50 falls as often and window search in 80\%; on the other 55 motions both fall in less than 0.5\%. Whole-motion search falls in only 3.4\%. Our scores penalize falls as well, but our solve does not see them: windows after a fall have weight zero. On Humanoid-GPT falls rise from 0.2\% to 1.9, 0.7 and 0.5\%. The rule allowed one point more than the unedited command and than window search; it failed on HoloMotion against window search and on Humanoid-GPT for Ours-7. There the rule on fragile commands failed too: with 50 replays the judged errors of a command spread over more than 50\,cm on 2.7 motions per seed instead of at most one.}
+\renewcommand{\BlindTwo}{}
+\renewcommand{\AblText}{\Cref{tab:abl} shows that both points about the feedback matter. Without its model in the solve the error rises by 39\% and 43\%. The response learned with feedback is 20\% and 90\% worse than the one learned from as much data without it. Without the update of the response within the motion the error rises by 9\% and 8\%, with constant damping by 6\%, and without the weights $\Omega$ by 3\% and 2\%. Shrinkage, repeated replays and the cautious rating of commands were meant to prevent falls and fragile commands. On Humanoid-GPT repeated replays halve the falls with 20 replays, at up to 5\% more error. With 50 replays falls there rise from 0.5 to 1.5\% without them and to 1.2\% without the cautious rating, at nearly the same error; this rating does not make fewer commands fragile (\cref{tab:abl50}). Neither shrinkage nor the first term of \cref{eq:joint} lowers the global error.}
+\renewcommand{\OfflineText}{The training data took about \StepM{} and \StepH{} million simulator steps. If Ours-50 replaces window search, this is paid back after about 260 and 310 motions of 30\,s, not counting an earlier response that had corrected part of the replays in the data. \ScratchText{} With 30{,}000 windows, 8 million steps, 20 replays leave about the global error of TTCO at a higher local error; this is paid back after nine motions (\cref{tab:data}).}
+\renewcommand{\PlantText}{A real robot can be replayed only a few times, one after another. We emulate this with five simulated robots, drawn at random before the test, that differ from the nominal one in payload, friction, joint stiffness and damping, armature, center of mass, and actuation delay (up to 12\,ms). The editor keeps the response of the nominal robot. It gets eight executions on the changed one: the unedited command and seven rounds with one replay each, with $\lambda=0.03$. ILC, model-based ILC and whole-motion search, tuned for this budget on the robots of the second test, get eight as well. The nominal command is the one that Ours-50 found on the nominal robot. \Cref{tab:plant} shows that the editor has the lowest global error in all ten cases. It leaves 6 to 27\% and 27 to 46\% less than the best other method. The nominal command falls in 34\% and 50\% of the replays on P9. Against the unedited command falls rise by 0.6 points in one case and drop in nine; search falls less often than ours in three. If the measured positions have 1\,cm of noise and drift by 5\,cm, our errors rise by 3 to 13\% and are still the lowest in nine cases; with 3 and 10\,cm they rise by 9 to 33\% and are the lowest in seven, though the others measure exactly (\cref{app:third}).}
+\renewcommand{\TimeText}{The editor saves simulator steps, not latency, since its 7, 10 or 25 batches of one or two replays have to follow each other. We timed the second version, whose rounds cost the same, on one motion (\cref{app:more}). With one or two processor cores and one GPU, 30\,s of motion take 35 and 28\,s with Ours-7 and 127 and 103\,s with Ours-50. Window search with 3{,}000 robots on the GPU takes 17 and 14\,s and its final stage of whole replays another 200 and 175\,s. With that stage on processor cores we expect it to be faster than Ours-50.}
+\renewcommand{\LimitFalls}{The solve does not try to avoid falls. The blind motions come from a corpus that also gave training data, though no motion occurs in both. \AlText{}}
+\renewcommand{\Conclusion}{Methods that simulate a closed loop and model its response should read the errors, not only the score.}
+\renewcommand{\SeedText}{Means over three seeds.}
+\newcommand{\RulesThree}{\begin{table}[ht]
+\caption{Third blind test: frozen rules and outcomes. Ratios of errors; brackets are 5\% and 95\% bootstrap quantiles. Failed rules are in italics.}
+\label{tab:rules3}\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lp{0.40\textwidth}p{0.24\textwidth}p{0.24\textwidth}@{}}\toprule
+& Rule & HoloMotion & Humanoid-GPT\\\midrule
+R1 & Global error of Ours-50 / TTCO, / window search, / whole-motion search: all intervals below 1 & \emph{0.82 [0.78, 0.87], 0.98 [0.92, 1.05], 0.78 [0.71, 0.86]} & 0.72 [0.64, 0.80], 0.86 [0.80, 0.93], 0.50 [0.45, 0.55]\\
+R2 & Global error, Ours-20 / window search: at most 1 & \emph{1.07 [1.01, 1.14]} & 0.98 [0.92, 1.04]\\
+R3 & Global error, Ours-7 / window search: at most 1.10; Ours-7 / whole-motion search: interval below 1 & \emph{1.17 [1.11, 1.24]; 0.93 [0.87, 1.01]} & 1.06 [1.01, 1.11]; 0.61 [0.56, 0.66]\\
+R4 & Falls of Ours-7, -20 and -50 at most 1 point above the unedited command and above window search & \emph{8.2, 8.8, 8.3 (8.1, 7.1)} & \emph{1.9, 0.7, 0.5 (0.2, 0.3)}\\
+R5 & Local error, Ours-50 / window search: at most 1.05 & 1.03 [0.99, 1.08] & \emph{1.07 [1.04, 1.10]}\\
+R6 & Global error, Ours-20 / model-based ILC with 20 replays: interval below 1 & 0.76 [0.72, 0.80] & 0.54 [0.49, 0.59]\\
+R7 & Global error, Ours-20 / second version without its final check: interval below 1 & \emph{0.99 [0.95, 1.04]} & \emph{0.97 [0.92, 1.02]}\\
+R8 & Changed robots: lower error than all five other commands on at least 4 of 5 & 5 & 5\\
+R9 & Falls there at most 1 point above the unedited command on average and 3 points on the worst robot & $-0.6$; $+0.6$ & $-2.3$; $-0.1$\\
+R10 & Motions where the first 16 judged errors spread over more than 50\,cm, mean over seeds: at most 1 for Ours-50 and 2 for Ours-20 & 0; 0 & \emph{2.7}; 2.0\\
+\bottomrule
+\end{tabular}
+\end{table}}
+
+\newcommand{\ThirdMore}{\textbf{One candidate or three.} With the same code, options and number of replays, the ratios of the errors with one candidate per round to those with the best of three are 0.93 [0.89, 0.96] and 0.89 [0.85, 0.94] after 20 replays and 1.02 on both trackers after 50. Falls after 20 replays are 8.8 against 8.3\% and 0.7 against 0.3\%. Against the second version falls on Humanoid-GPT drop from 2.7 to 0.5\% after 50 replays.
+
+\textbf{The score of the editor.} The editor chooses commands by the global error plus three times the local error, plus 500\,cm for a fall. We computed this score from the judging replays after the test (\cref{tab:score}). Ours-50 and window search do not differ, whether falls are counted or not. In the arithmetic mean on HoloMotion five clips that nearly always fall dominate, and whole-motion search is best there. Without them Ours-50 has the lowest mean of the methods in the table.
+\begin{table}[ht]
+\caption{\textbf{The score that the editor minimizes}, third blind test, in cm. Mean and median over motions of the mean score of 64 replays; geometric mean of the ratio to window search with 5\% and 95\% bootstrap quantiles, with and without the penalty for falls. For HoloMotion the mean without the five clips that fall unedited is in parentheses.}
+\label{tab:score}\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrll@{}}
+\toprule
+& mean & median & ratio & ratio, falls not counted\\
+\midrule
+\multicolumn{5}{@{}l}{\emph{HoloMotion}}\\
+Not edited & 74.8 (27.3) & 24.7\\
+Ours-7 & 67.6 (20.6) & 17.6 & 1.17 [1.09, 1.27] & 1.14 [1.09, 1.19]\\
+Ours-20 & 69.4 (20.4) & 16.9 & 1.12 [1.04, 1.22] & 1.08 [1.03, 1.13]\\
+Ours-50 & 66.2 (17.2) & 15.5 & 1.01 [0.94, 1.11] & 1.02 [0.97, 1.07]\\
+Window search, $8\times40$ & 57.3 (18.4) & 15.4\\
+TTCO, $4\times80$ & 66.2 (18.8) & 17.0\\
+Whole-motion search, $16\times40$ & 39.8 (19.4) & 17.8\\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Humanoid-GPT}}\\
+Not edited & 47.9 & 41.5\\
+Ours-7 & 34.9 & 19.9 & 1.21 [1.14, 1.31] & 1.10 [1.06, 1.14]\\
+Ours-20 & 27.6 & 17.8 & 1.08 [1.01, 1.15] & 1.04 [1.00, 1.08]\\
+Ours-50 & 24.9 & 17.5 & 1.00 [0.94, 1.08] & 0.97 [0.92, 1.01]\\
+Window search, $8\times40$ & 23.3 & 16.8\\
+TTCO, $4\times80$ & 26.6 & 20.7\\
+Whole-motion search, $16\times40$ & 32.4 & 26.2\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\caption{\textbf{Local error on the changed robots} (cm), third blind test; global errors are in \cref{tab:plant}.}
+\label{tab:plantloc}\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+& \multicolumn{5}{c}{HoloMotion} & \multicolumn{5}{c}{Humanoid-GPT}\\
+\cmidrule(lr){2-6}\cmidrule(l){7-11}
+& P7 & P8 & P9 & P10 & P11 & P7 & P8 & P9 & P10 & P11\\
+\midrule
+Not edited & 4.7 & 5.8 & 8.1 & 5.4 & 4.9 & 4.2 & 5.1 & 8.6 & 5.2 & 4.2\\
+ILC & 4.3 & 5.4 & 7.4 & 5.1 & 4.5 & 3.8 & 4.6 & 7.4 & 4.6 & 3.7\\
+Model-based ILC & 4.4 & 5.6 & 8.3 & 5.3 & 4.8 & 4.1 & 4.9 & 8.4 & 4.9 & 4.2\\
+Search & 4.7 & 5.7 & 8.0 & 5.5 & 4.9 & 4.2 & 5.0 & 7.9 & 5.0 & 4.2\\
+Ours-50, nominal & 4.7 & 5.5 & 9.1 & 5.8 & 4.1 & 4.4 & 6.1 & 11.8 & 6.3 & 3.9\\
+\textbf{Ours} & 4.2 & 5.3 & 7.7 & 4.8 & 4.3 & 3.7 & 4.3 & 6.5 & 4.5 & 3.7\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Changed robots.} \Cref{tab:plantloc} lists the local errors. Ours are the lowest or level with the lowest in eight of the ten cases; ILC is better on P9 and the nominal command on P11, both with HoloMotion. For a test with noisy measurements we repeated the runs of our editor in \cref{tab:plant} after the blind test. In all eight executions every body point gets independent noise at every sample. The horizontal position drifts by a random walk that starts anew in every execution, as in state estimation. The errors, the scores and the run-time feedback all see these positions. The final command is judged with exact positions, as before, and the other methods had exact positions throughout. With noise of 1\,cm per axis and a drift that reaches a standard deviation of 5\,cm per axis after 30\,s, the errors in \cref{tab:plantnoise} are 3 to 13\% higher than without. They remain below those of all other methods except for the nominal command on P11 with HoloMotion. With 3 and 10\,cm they are 9 to 33\% higher. They are then still the lowest in all five cases of Humanoid-GPT, but on HoloMotion model-based ILC is better on P7 and the nominal command on P8 and P11.
+\begin{table}[ht]
+\caption{\textbf{Changed robots, noisy measurements}; our editor with eight executions, 60 motions of the third test, run after the test. Noise and final drift per axis.}
+\label{tab:plantnoise}\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+& \multicolumn{5}{c}{HoloMotion} & \multicolumn{5}{c}{Humanoid-GPT}\\
+\cmidrule(lr){2-6}\cmidrule(l){7-11}
+& P7 & P8 & P9 & P10 & P11 & P7 & P8 & P9 & P10 & P11\\
+\midrule
+\multicolumn{11}{@{}l}{\emph{Global error (cm)}}\\
+Exact & 8.3 & 10.4 & 16.8 & 9.0 & 8.1 & 11.1 & 15.9 & 27.3 & 14.4 & 10.5\\
+1\,cm, drift 5\,cm & 9.0 & 11.4 & 17.3 & 10.0 & 9.1 & 11.9 & 17.0 & 28.9 & 14.8 & 11.7\\
+3\,cm, drift 10\,cm & 10.9 & 13.3 & 18.3 & 12.0 & 10.7 & 14.5 & 19.1 & 34.8 & 18.0 & 13.7\\
+\midrule
+\multicolumn{11}{@{}l}{\emph{Falls (\%)}}\\
+Exact & 9.4 & 11.7 & 23.2 & 10.5 & 6.1 & 0.4 & 5.1 & 21.5 & 9.2 & 1.0\\
+1\,cm, drift 5\,cm & 8.9 & 12.7 & 24.4 & 10.3 & 8.3 & 0.4 & 5.9 & 21.4 & 8.5 & 1.7\\
+3\,cm, drift 10\,cm & 9.2 & 13.3 & 23.2 & 11.6 & 7.7 & 1.0 & 5.4 & 23.8 & 8.2 & 1.3\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Larger budgets.} After the test we also ran the editor with 100 replays, one seed, and window search with 160 instead of 40 rollouts per window and pass, 51{,}780 steps per window. With 100 replays the editor leaves 6.5 and 8.3\,cm, against 6.4 and 8.5\,cm with 50; it has stopped improving. The larger window search leaves 6.5 and 8.6\,cm. It thus comes within 2\% of Ours-50 on both trackers, with 52 times its steps.
+
+\textbf{What lowers the falls.} \Cref{tab:abl50} repeats four ablations with 50 replays on Humanoid-GPT, where the third version had been changed against falls. Without repeated replays falls rise from 0.5 to 1.5\%, without the cautious rating to 1.2\%, and with constant damping to 1.0\%. Shrinkage makes no difference. No part removes the few fragile commands.
+\begin{table}[ht]
+\caption{\textbf{Ablations of Ours-50} on Humanoid-GPT, 60 motions of the third test, three seeds, run after the test. Fragile: motions per seed whose first 16 judged errors spread over more than 50\,cm.}
+\label{tab:abl50}\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& global (cm) & local (cm) & falls & fragile\\
+\midrule
+Full editor & 8.5 & 3.3 & 0.5 & 2.7\\
+No shrinkage & 8.6 & 3.3 & 0.5 & 2.3\\
+No repeated replays & 8.6 & 3.3 & 1.5 & 3.7\\
+Commands rated by the mean & 8.6 & 3.3 & 1.2 & 1.7\\
+Constant $\lambda$ & 9.1 & 3.2 & 1.0 & 3.0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Data with and without feedback} (\cref{tab:ident}). The two networks are smaller than the full one (width 2{,}048, 768 gates, 25{,}000 steps) and see about 135{,}000 windows each, with random offsets of the same size. In one set the feedback is on in the branches and its shifts are part of the recorded edit $x$, in the other it is off. The constant matrices come from about 33{,}000 windows with 16 branches each. With the random offsets $z$ as instruments, the matrix solves $\sum zx\T\hat A=\sum z\,\Delta e\T$ instead of $\sum xx\T\hat A=\sum x\,\Delta e\T$, both with the same small ridge term. Shares are computed on other files. We made these runs of the editor after the third test, on the motions of the second and in MuJoCo on a CPU, where the full editor leaves 6.3 and 8.5\,cm with 20 replays.
+
+\textbf{A network from scratch.} An earlier response of ours made the corrections in two of the three replays from which the training branches start. To count all data we also trained a network with branches from the first replays only. They need no earlier response, and they are a third of the windows, about 80 and 97 million simulator steps. With 20 replays this network leaves 6.5 and 9.1\,cm on the motions of the second test, three seeds, against 6.3 and 8.5\,cm for the full one. On the motions of the third test it leaves 7.3 and 10.5\,cm with 20 replays and 6.7 and 9.9\,cm with 50, against 7.1 and 9.6\,cm and 6.4 and 8.5\,cm. These runs were made after the test.
+
+\textbf{Without the corpus of the blind motions.} About 30\% of the training windows come from HumanTracker, the corpus of the blind motions of the last two tests. We removed them from the data of the network from scratch, which leaves AMASS and LAFAN1. The rest is as before. On the motions of the third test this network leaves 7.4 and 10.9\,cm with 20 replays and 6.9 and 10.3\,cm with 50, three seeds.
+
+\textbf{Commands without any replay.} Predicted errors can also stand in for the first replays of the editor. We tried this after the third test, so the following numbers are exploratory. A network predicts the error vectors of all windows from the desired motion, and we solve \cref{eq:joint} for them twice, with $\lambda=0.03$. On the motions of the third test this lowers the global error from 13.5 to 11.3\,cm and from 30.7 to 18.7\,cm before the first replay. As a start for the editor it helps on one of the trackers: \WarmText{}
+
+\textbf{MuJoCo on a CPU.} The commands of Ours-50, first seed, leave 6.5 and 8.9\,cm if they are replayed in the original MuJoCo in double precision on a CPU, against 6.5 and 8.8\,cm in the simulator in which they were found.}
+\newcommand{\WarmText}{On Humanoid-GPT and the motions of the second test, seven replays leave 8.5\,cm instead of 9.2\,cm and twenty 7.9\,cm instead of 8.5\,cm (three seeds). On HoloMotion they leave 6.8 instead of 6.7\,cm and 6.4 instead of 6.3\,cm.}
+\newcommand{\ScratchText}{Networks from the part that needs none, 80 and 97 million steps, leave 6.7 and 9.9\,cm after 50 replays, close to window search (6.6 and 9.9\,cm), and are paid back after about 90 and 100 motions.}
+\newcommand{\InfoMore}{\textbf{Synthetic scores.} To see why scores fail we replaced the simulated scores of the 64 probes by $\|y_j+\delta y\|^2$, computed with the learned response, and left everything else as it was. For the variant with noise we added to $y_j+\delta y$ the difference of two real replays of the unedited command, divided by $\sqrt2$. The regression then gets a smaller assumed noise. \Cref{tab:infomore} shows that scores which follow the response are nearly as good as the errors themselves, also with noise. The noise is small: its median square is 0.35\% of $\|y_j\|^2$ on HoloMotion. What spoils the reading in the simulator is the difference between the real change of a score and the predicted one. Its median is 0.43 and 0.89 times $\|y_j\|^2$ for the probes with 3 directions and 1 unit, two and four times the median of the signal $|2\,\delta y\T y_j|$. All windows are edited in the same replay, so that errors of the response also add up along the motion.
+
+\textbf{Learners that doubt the response.} Let the true effect of the edits near window $j$ on $y_j$ be $\hat J+E$ with unknown $E$. A score then also depends on $E\T y_j$, which has the same value in all probes. The regression infers it together with $y_j$. Terms that are quadratic in the edit and depend on $E$ are left to the noise. The solve then uses the corrected gradient $(\hat J+E)\T y_j$. We gave every coordinate of $E\T y_j$ a Gaussian prior whose standard deviation is $\tau$ times that of the same coordinate of $\hat J\T y_j$. With $\tau\to0$ this is the regression above, and with large $\tau$ the gradient is estimated from the scores alone. It does not help (\cref{tab:infomore}). Nor does a choice without any model, where every window takes its two knots from the probe with the best scores of this and the next window.
+
+\begin{table}[ht]
+\caption{\textbf{More score learners}; 64 probes if not stated otherwise, 43 motions of G1 Moves. Missed share of the reachable reduction in percent, where it is defined, and executed global error in cm. The first three rows are means over two or three runs, the others one run. ``Same setting'': the regression assumes as much noise as for simulated scores.}
+\label{tab:infomore}\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{HoloMotion} & \multicolumn{2}{c}{Humanoid-GPT}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Probes and learner & missed & cm & missed & cm\\
+\midrule
+\emph{Simulated scores}\\
+3 directions, 1 unit & 90 & 8.3 & 154 & 11.2\\
+8 directions, 1 unit & 95 & 8.3 & 378 & 11.7\\
+3 directions, 0.3 units & 77 & 8.5 & 83 & 11.4\\
+3 directions, 1 unit, 16 probes & 93 & 8.7 & 192 & 11.9\\
+3 directions, 0.3 units, 16 probes & 93 & 9.1 & 92 & 12.1\\
+3 directions, 1 unit, 256 probes & 76 & 7.9 & 146 & 10.4\\
+3 directions, 0.3 units, 256 probes & 64 & 8.0 & 63 & 10.3\\
+3 directions, 1 unit, every 2nd window & 80 & 8.2 & 102 & 11.1\\
+3 directions, 1 unit, every 4th window & 81 & 8.3 & 89 & 11.1\\
+3 directions, 1 unit, every 8th window & 83 & 8.6 & 90 & 11.3\\
+\midrule
+\emph{Scores computed with the response}\\
+8 directions, 1 unit & 0.3 & 7.7 & 0.2 & 9.5\\
+\quad plus replay noise & 3.0 & 7.7 & 1.9 & 9.5\\
+\quad same setting & 19 & 7.7 & 17 & 9.7\\
+\quad same setting, plus replay noise & 19 & 7.7 & 17 & 9.6\\
+\cref{thm:currency}(b) & 0.2 & 7.7 & 0.2 & 9.7\\
+\quad plus replay noise & 4.0 & 7.7 & 1.4 & 9.5\\
+\midrule
+\emph{Simulated scores, uncertain response}\\
+3 directions, 1 unit, $\tau=0.3$ & -- & 8.7 & -- & 12.0\\
+3 directions, 1 unit, $\tau=1$ & -- & 8.6 & -- & 12.1\\
+3 directions, 1 unit, $\tau=3$ & -- & 8.9 & -- & 12.2\\
+3 directions, 0.3 units, $\tau=1$ & -- & 8.8 & -- & 11.8\\
+opposite pairs, 3 directions, 1 unit, $\tau=1$ & -- & 9.1 & -- & 12.4\\
+opposite pairs, 3 directions, 0.3 units, $\tau=1$ & -- & 9.2 & -- & 12.2\\
+opposite pairs, 3 directions, 0.3 units, $\tau=3$ & -- & 9.3 & -- & 12.1\\
+\midrule
+\emph{Best probe of every window, no model}\\
+3 directions, 1 unit & -- & 8.6 & -- & 11.3\\
+3 directions, 0.3 units & -- & 8.7 & -- & 11.8\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Reading without a response.} Two replays with opposite edits $x$ and $-x$ have scores that differ by $4\,x\T J_j\T y_j$ in the linear model, whatever $J_j$ is. We draw the edits in pairs, along the 3 or 8 leading response directions of every window. For every window $j$ we regress the difference of its scores on the coordinates of the edits of the windows $j-2$ to $j+1$, by ridge regression whose strength is chosen for every motion by the leave-one-out error over the pairs. Summed over the windows with the weights of the solve, the slopes estimate the gradient of the cost in these coordinates. The step is the damped minimizer in the span of the probed directions. The response enters only there, as curvature. \Cref{tab:infodir} compares it with the same step from the signed errors. With scores computed from the response the learner works: on four motions it misses 41\%, where the signed errors along the same directions miss 32\%. With simulated scores the correlation of its slopes with the gradient that the signed errors and the response predict is at most 0.2, and about 0.3 with 256 replays. A difference of scores contains the effects of the edits of all windows, also of those long before. If a replay edits only every second, fourth or eighth window, fewer effects mix, but every window is probed less often. This hardly helps either learner: the best values are 8.2 and 11.1\,cm through the response and 8.5 and 11.7\,cm without it. With more pairs than coordinates of the edit, and small edits, the slopes would become exact; that takes thousands of replays here.
+\begin{table}[ht]
+\caption{\textbf{Reading scores without the response}; pairs of opposite edits, 43 motions of G1 Moves, one run. The last two rows use the signed errors of one replay.}
+\label{tab:infodir}\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{HoloMotion} & \multicolumn{2}{c}{Humanoid-GPT}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Edits & missed & cm & missed & cm\\
+\midrule
+16 replays, 3 directions, 1 unit & 101 & 9.0 & 100 & 12.8\\
+64 replays, 3 directions, 1 unit & 99 & 8.6 & 111 & 11.7\\
+64 replays, 3 directions, 0.3 units & 114 & 8.5 & 142 & 11.1\\
+64 replays, 8 directions, 1 unit & 102 & 8.8 & 113 & 12.6\\
+64 replays, 3 directions, every 2nd window & 103 & 8.5 & 118 & 11.7\\
+64 replays, 3 directions, every 4th window & 102 & 8.6 & 108 & 12.2\\
+64 replays, 3 directions, every 8th window & 106 & 8.7 & 108 & 11.8\\
+256 replays, 3 directions, 1 unit & 106 & 8.2 & 116 & 11.3\\
+\midrule
+Signed errors, 3 directions & 33 & 7.9 & 26 & 9.4\\
+Signed errors, 8 directions & 24 & 7.6 & 17 & 9.8\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Several rounds.} We also repeated the experiment for four rounds, with 16 new probes in every round for the scored methods and with the response of the unedited command throughout (\cref{tab:inforounds}). After four rounds and 92 replays the scored methods leave at best 7.8 and 10.6\,cm. The signed errors leave 7.6 and 9.5\,cm after one round with seven replays, and 6.4 and 8.3\,cm after four.
+\begin{table}[ht]
+\caption{\textbf{Four rounds}; global error in cm on the 43 motions of G1 Moves, one run. Every round reads one replay of the current command and, for scored methods, 16 probes along 3 directions, and spends six replays on the choice of the step.}
+\label{tab:inforounds}\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+& & \multicolumn{4}{c}{HoloMotion} & \multicolumn{4}{c}{Humanoid-GPT}\\
+\cmidrule(lr){3-6}\cmidrule(l){7-10}
+Read & replays & 1 & 2 & 3 & 4 & 1 & 2 & 3 & 4\\
+\midrule
+All errors & 28 & 7.6 & 7.0 & 6.6 & 6.4 & 9.5 & 8.7 & 8.5 & 8.3\\
+Signed errors, 3 directions & 28 & 7.9 & 7.3 & 7.0 & 6.9 & 9.4 & 8.4 & 8.1 & 8.1\\
+Scores through the response & 92 & 8.8 & 8.2 & 7.9 & 7.8 & 11.9 & 11.3 & 11.0 & 10.8\\
+\quad every 4th window & 92 & 8.9 & 8.6 & 8.3 & 7.9 & 12.0 & 11.2 & 10.9 & 10.6\\
+Scores without the response & 92 & 9.0 & 8.6 & 8.3 & 8.1 & 12.6 & 11.9 & 11.7 & 11.5\\
+\quad every 4th window & 92 & 9.1 & 8.8 & 8.5 & 8.3 & 12.6 & 12.0 & 11.4 & 11.3\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Predicted errors as prior.} With the errors predicted from the command as prior mean, four leading projections leave 7.7 and 9.7\,cm, the horizontal offset 7.6 and 9.5\,cm and 64 scored replays 8.0 and 11.0\,cm at best.
+
+\textbf{An editor that reads only offsets.} After one correction the horizontal offset is as good as all errors. To see whether this holds for the whole editor we ran Ours-20 on the motions of the third test with an error vector that keeps only the offset at the window start: the rest is set to zero before the solve. The response network again sees the command only and is not updated, since the update reads all errors. This editor leaves 10.1 and 14.8\,cm. The same editor with all errors leaves 7.9 and 10.5\,cm, and with the update 7.6 and 9.9\,cm. With 50 replays the editor that reads offsets leaves 10.0 and 14.4\,cm and the other one 7.5 and 9.7\,cm.}
+\newcommand{\AlText}{Without this corpus in its data a network from scratch leaves 6.9 and 10.3\,cm after 50 replays, against 6.7 and 9.9\,cm with it.}

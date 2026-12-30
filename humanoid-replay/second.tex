@@ -1,0 +1,60 @@
+\newcommand{\SecBlindText}{\Cref{tab:main2} and \cref{fig:budget2} show the results; \cref{app:rules} lists the nine rules that we froze per tracker, with their outcomes. The \emph{best rival} is chosen after the fact among the three large searches with rules. It is window search on both trackers.
+
+\emph{Accuracy.} With 50 replays the global error falls from 12.2 to 5.7\,cm and from 28.1 to 8.0\,cm. This is 9\% and 8\% below the best rival (ratios 0.91 [0.86, 0.98] and 0.92 [0.85, 1.00]) with about 1{,}100 instead of 13{,}380 steps per window. It is 20\% and 31\% below TTCO. The local error is 6\% below that of the best rival on HoloMotion and 2\% above it on Humanoid-GPT.
+
+\emph{Few replays.} Seven replays, 140 steps, reach the error of TTCO on HoloMotion (ratio 0.98 [0.92, 1.06]) and stay 21\% below it on Humanoid-GPT, at 1/94 of its steps. They stay 13\% and 6\% above window search, and twenty replays 7\% and 8\%; our rule for the latter failed on both trackers. \SecFragileText{}
+
+\emph{One candidate or three.} One candidate per round gains less than we had expected. Ours-20 is 4\% below the best of three candidates on both trackers, with 28\% and 12\% more steps because of its final check. Both intervals include no change, and the rule fails. Fifty replays come within 4\% and 2\% of the global error that the first version reaches with 100, and their local error is 5\% and 6\% lower.
+
+\emph{Falls.} HoloMotion falls in 11.7\% of the replays without edits. Seven clips on the ground or on a seat fall in nearly every replay. The editor falls less often (11.0, 8.5 and 9.8\%), as do the searches (7.5 to 9.5\%). On the other 53 motions it falls in 1.2, 0.5 and 0.0\% of the replays, the unedited command in 0.2\%. On Humanoid-GPT falls rise from 1.7\% to at most 3.0\%, within our rule of two points, while window search adds none.}
+\newcommand{\SecFragileText}{Some of their commands are fragile: for 2 to 5 of the 60 motions the error of the 16 judging replays spreads over more than 50\,cm. With 50 replays this happens for none and three motions, with the large searches for none.}
+\newcommand{\SecBlindTwo}{\emph{Error over time.} \Cref{fig:drift2} shows where the gain comes from. Without edits the median error reaches 9 and 20\,cm within 5\,s and then stays between 8 and 15\,cm on HoloMotion and between 19 and 29\,cm on Humanoid-GPT. With Ours-50 it never exceeds 6 and 9\,cm.
+
+\emph{More search.} The searches improve with more steps. After the first test we gave them about four times their budget on G1 Moves. TTCO then leaves 5.4 and 6.4\,cm with 51{,}540 steps, window search 5.5 and 6.8\,cm, and whole-motion search 5.7 and 6.5\,cm. Ours-50 leaves 4.9 and 6.3\,cm there with 1{,}100 steps, but this set was no longer blind for it.
+
+\emph{Harder motions.} Forty other LAFAN1 motions, set O, had been used in an earlier test of ours. Without edits the errors are 17.1 and 62.1\,cm. Here more rounds of one candidate help little: Ours-20 leaves 7.6 and 24.6\,cm and Ours-50 7.4 and 24.5\,cm, about as much as tuned window search with 13{,}380 steps (7.4 and 23.4\,cm). The first version with 100 replays leaves 6.9 and 20.3\,cm, and on Humanoid-GPT it falls in 1.4\% of the replays instead of 5.8\%. On such motions a choice of the damping still pays (\cref{app:earlier}).}
+\newcommand{\SecAblText}{\Cref{tab:abl2} shows that both points about the feedback matter. Without its model in the solve the error rises by 56\% and 42\%. The response learned with feedback is 25\% and 93\% worse than the one learned from as much data without it. The update of the response within the motion matters as well: without it the error rises by 37\% and 47\%. The weights $\Omega$ matter little. The first term of \cref{eq:joint} costs 5 to 7\% in global error and brings at most 3\% in local error. The second version had also dropped the usual increase of $\lambda$ after a failed round, because it stalls long runs on design motions. With 20 replays this was a mistake: with the increase the error is 9\% and 12\% lower.}
+\newcommand{\SecOfflineText}{Generating the training data took about \StepM{} and \StepH{} million simulator steps. On HoloMotion far less is enough (\cref{tab:data2}): a network from 30{,}000 windows, 8 million steps, is within 6\% of the full one. On Humanoid-GPT such a network is about a quarter worse, and one constant matrix is much worse. We count when these data are paid back against the cheapest search we ran that reaches the error of the respective editor. This takes 1 and 2 motions of 30\,s for the constant matrix, 9 for the network from 30{,}000 windows, and 250 and 300 for the full one. With a constant matrix the editor is a model-based ILC. With 50 replays and 0.3 million steps of data it stays 7\% and 8\% below whole-motion search with 12{,}820 steps per window, but 10\% and 63\% above window search.}
+\newcommand{\SecPlantText}{A robot in the field can be replayed only a few times, one after another. We emulate this with three robots, drawn at random, that differ from the nominal simulator in payload, friction, joint stiffness and damping, armature, center of mass, and actuation delay (4 to 12\,ms). The editor keeps the response of the nominal robot. It gets eight executions on the changed robot: the unedited command and seven rounds with one replay each. \Cref{tab:plant2} compares it with ILC with eight executions and with the command that Ours-50 found on the nominal robot. The editor lowers the error by 26 to 42\% and by 56 to 68\% and beats both in all six cases. We did not run a search with eight executions. The nominal command transfers unevenly. On P5 it works well, but with a delay of 12\,ms and lower friction (P6) it leaves 13.5 and 31.1\,cm, against 13.8 and 30.0\,cm without edits, and falls in 24\% and 27\% of the replays. Averaged over the robots, ours falls in 15.5\% of the replays on HoloMotion, against 14.8\% without edits, and in 8.9\% against 6.3\% on Humanoid-GPT. The largest increase is from 7.7 to 12.3\% (P4). We had allowed two points more on average, so this rule fails on the second tracker.}
+\newcommand{\SecSeedText}{The first row is the mean over the frozen seed (6.7 and 9.4\,cm) and two more (6.4 and 6.5; 9.0 and 8.8\,cm).}
+\newcommand{\SecIdentText}{With equal networks, states and offsets, the response learned with feedback explains 58\% and 40\% of its own held-out data, the one learned without feedback only 30\% and 18\%. On held-out data without feedback the order is reversed: 11\% and 1\% against 30\% and 18\%. In the editor the first leaves 8.5 and 19.8\,cm on the blind motions, the second 6.8 and 10.2\,cm (\cref{tab:abl2}).}
+\newcommand{\SecMainRows}{Not edited & 0 & 12.2 & 4.1 & 11.7 & 0 & 28.1 & 3.9 & 1.7\\
+\midrule
+\textbf{Ours-7} & 140 & 7.1 & 3.4 & 11.0 & 140 & 9.2 & 3.1 & 1.9\\
+\textbf{Ours-20} & 512 & 6.7 & 3.3 & 8.5 & 448 & 9.4 & 3.1 & 3.0\\
+\textbf{Ours-50} & 1{,}128 & 5.7 & 3.0 & 9.8 & 1{,}064 & 8.0 & 2.9 & 2.6\\
+Ours-50, constant matrix & 1{,}112 & 6.9 & 3.7 & 9.9 & 1{,}064 & 14.2 & 4.1 & 3.4\\
+\midrule
+Best of three candidates, 20 replays & 400 & 6.9 & 3.5 & 9.2 & 400 & 9.9 & 3.3 & 2.1\\
+Best of three candidates, 100 replays & 2{,}144 & 5.5 & 3.2 & 9.2 & 2{,}032 & 7.8 & 3.1 & 2.0\\
+ILC, 20 replays & 400 & 11.2 & 4.0 & 12.0 & 400 & 23.3 & 3.4 & 3.2\\
+Whole-motion search, $16\times40$ & 12{,}820 & 7.5 & 3.3 & 7.5 & 12{,}820 & 15.3 & 3.5 & 1.8\\
+Window search, $8\times40$ & 13{,}380 & 6.3 & 3.2 & 9.5 & 13{,}380 & 8.7 & 2.9 & 1.7\\
+TTCO, $4\times80$ & 13{,}140 & 7.2 & 3.3 & 8.4 & 13{,}140 & 11.7 & 3.0 & 2.1\\}
+\newcommand{\SecPlantRows}{Not edited & 14.7 & 12.1 & 13.8 & 31.8 & 27.4 & 30.0\\
+ILC, 8 exec. & 12.8 & 10.5 & 12.7 & 26.3 & 20.9 & 27.9\\
+Ours-50, nominal & 11.1 & 7.6 & 13.5 & 25.7 & 12.1 & 31.1\\
+\textbf{Ours, 8 exec.} & \textbf{9.5} & \textbf{7.0} & \textbf{10.1} & \textbf{13.4} & \textbf{8.8} & \textbf{13.3}\\}
+\newcommand{\SecAblRows}{Full editor, three seeds & 6.5 & 3.2 & 9.1 & 3.1\\
+Best of three candidates & 6.9 & 3.5 & 9.9 & 3.3\\
+Damping raised after failed rounds & 5.9 & 3.2 & 8.0 & 3.2\\
+Response learned with feedback & 8.5 & 3.7 & 19.8 & 3.8\\
+\quad same data size, feedback off & 6.8 & 3.4 & 10.2 & 3.4\\
+No feedback model in the solve & 10.2 & 3.7 & 12.9 & 3.2\\
+No update of the response & 9.0 & 3.7 & 13.3 & 3.4\\
+Squared errors, $\Omega=\mathrm{Id}$ & 6.5 & 3.3 & 8.9 & 3.1\\
+No first term in \cref{eq:joint} & 6.1 & 3.2 & 8.6 & 3.2\\}
+\newcommand{\SecDataRows}{1{,}000 windows, constant matrix & 7.8 & 3.9 & 16.2 & 4.1\\
+30{,}000 windows & 6.9 & 3.4 & 11.5 & 3.6\\
+100{,}000 windows & 6.8 & 3.4 & 10.0 & 3.4\\
+300{,}000 windows & 6.7 & 3.3 & 10.0 & 3.4\\
+all windows, three seeds & 6.5 & 3.2 & 9.1 & 3.1\\}
+\newcommand{\SecMoreRows}{Ours-20, constant matrix & 512 & 7.8 & 3.9 & 10.6 & 480 & 16.2 & 4.1 & 3.0\\
+Ours-20, second seed & 512 & 6.4 & 3.2 & 10.2 & 464 & 9.0 & 3.0 & 1.9\\
+Ours-20, third seed & 496 & 6.5 & 3.3 & 9.1 & 496 & 8.8 & 3.1 & 2.7\\
+\midrule
+Whole-motion search, $1\times40$ & 820 & 11.3 & 4.2 & 8.8 & 820 & 23.7 & 3.9 & 1.8\\
+\quad $2\times40$ & 1{,}620 & 10.4 & 4.0 & 9.3 & 1{,}620 & 22.6 & 3.9 & 1.9\\
+\quad $4\times40$ & 3{,}220 & 9.6 & 3.8 & 9.1 & 3{,}220 & 20.8 & 3.8 & 2.1\\
+\quad $8\times40$ & 6{,}420 & 8.3 & 3.5 & 8.4 & 6{,}420 & 17.8 & 3.7 & 1.8\\
+Window search, $4\times18$ & 3{,}380 & 8.0 & 3.6 & 10.6 & 3{,}380 & 14.1 & 3.2 & 1.7\\}

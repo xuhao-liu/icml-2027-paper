@@ -1,0 +1,96 @@
+\subsection{The same replays, read differently}
+\label{sec:info}
+We test \cref{thm:currency} on the trackers. All methods read the same unedited replay of a motion, infer its error vectors, correct them with the same learned response and \cref{eq:joint}, replay the result for three values of $\lambda$ twice each, and keep the best. \emph{Signed} methods see the error vectors, or a few projections of each: on its leading $r$ left singular vectors, as the theorem recommends, or on random vectors. \emph{Scored} methods see only squared norms, two per window (the two terms of \cref{eq:joint}), of this replay and of 64 further ones with known random edits. They infer the error vectors by Bayesian regression through the response. In every column we report the best of three kinds of probes, chosen on the result. A Gaussian prior from design motions fills in what a method does not measure. In this experiment the response network sees the desired motion only and none of the replays, so that no method learns about the errors through the response (\cref{app:info}).
+
+\begin{table}[t]
+\caption{\textbf{What one correction misses} when it reads only part of the replays. Missed: share of the reachable reduction of the quadratic cost, median over the 43 motions of G1 Moves, in percent. Executed: global error (cm) with the best of three $\lambda$, chosen with six more replays. Means over two to four runs, one for computed scores.}
+\label{tab:info}
+\vskip 0.05in
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{HoloMotion} & \multicolumn{2}{c}{Humanoid-GPT}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Read per window & missed & cm & missed & cm\\
+\midrule
+\InfoRows
+\bottomrule
+\end{tabular}
+\vskip -0.1in
+\end{table}
+
+\InfoText{}
+
+\subsection{Blind test}
+\label{sec:blind}
+\begin{table*}[t]
+\caption{\textbf{Blind motions}, geometric means. Steps are simulator steps per window including all final stages; falls in percent of the judging replays.}
+\label{tab:main}
+\vskip 0.05in
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& \multicolumn{4}{c}{HoloMotion} & \multicolumn{4}{c}{Humanoid-GPT}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+& steps & global (cm) & local (cm) & falls & steps & global (cm) & local (cm) & falls\\
+\midrule
+\MainRows
+\bottomrule
+\end{tabular}
+\vskip -0.1in
+\end{table*}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{fig/budget10.pdf}
+\vskip -0.1in
+\caption{\textbf{Error against simulator steps} on the blind motions. Bands: 90\% bootstrap over motions.}
+\label{fig:budget}
+\end{figure}
+
+\BlindText{}
+
+\BlindTwo{}
+
+\subsection{What the editor needs}
+\label{sec:abl}
+\begin{table}[t]
+\caption{\textbf{Ablations} of Ours-20 on the 60 blind motions; global (g) and local (l) error in cm, falls (f) in percent. \SeedText{}}
+\label{tab:abl}
+\vskip 0.05in
+\centering\footnotesize\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{HoloMotion} & \multicolumn{3}{c}{Hum.-GPT}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+& g & l & f & g & l & f\\
+\midrule
+\AblRows
+\bottomrule
+\end{tabular}
+\vskip -0.1in
+\end{table}
+\AblText{}
+
+\textbf{Offline data.} \OfflineText{}
+
+\textbf{Wall-clock time.} \TimeText{}
+
+\subsection{Robots that differ from the simulator}
+\label{sec:plant}
+\PlantText{}
+\begin{table}[t]
+\caption{\textbf{Changed robots} P7 to P11, 60 blind motions, eight executions; global error (cm).}
+\label{tab:plant}
+\vskip 0.05in
+\centering\scriptsize\setlength{\tabcolsep}{1.7pt}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+& \multicolumn{5}{c}{HoloMotion} & \multicolumn{5}{c}{Humanoid-GPT}\\
+\cmidrule(lr){2-6}\cmidrule(l){7-11}
+& P7 & P8 & P9 & P10 & P11 & P7 & P8 & P9 & P10 & P11\\
+\midrule
+\PlantRows
+\bottomrule
+\end{tabular}
+\vskip -0.1in
+\end{table}

@@ -1,0 +1,22 @@
+\section{The Same Replays, Read Differently}
+\label{app:info}
+This section gives the details of \cref{sec:info}.
+
+\textbf{What every method knows.} Let $y_j\in\R^{840}$ stack $\bar e_j$ and $\sqrt3\,e_j$, so that $\|y_j\|^2$ is the unweighted cost of window $j$ in \cref{eq:joint}. All methods know the two scores $\|\bar e_j\|^2$ and $3\|e_j\|^2$ of every window of the unedited replay and whether the robot had fallen before the window. The weights of the solve are the same for all: the inverse of $\|y_j\|$, and zero after a fall. The response network sees the desired motion only; its inputs from the replay are set to constants. Which shifts of the feedback were clamped is not used: the solve takes all of them as free. Nothing else of a replay reaches a method except what \cref{tab:info} names.
+
+\textbf{Prior.} From 2{,}000 windows of 40 design motions of LAFAN1 we take mean and covariance of $y_j/\|y_j\|$. Every method completes what it does not see by the Gaussian posterior mean under this prior, scaled by the known $\|y_j\|$. In the variant with predicted errors the prior mean is the output of a network that was trained to predict the errors of unedited replays from the desired motion, and the covariance is that of its residuals on the design motions. The row \emph{Predicted errors only} corrects this output as it is; there the replay enters only through the weights of the solve.
+
+\textbf{Signed methods} see $V_j\T y_j$. For the leading projections, $V_j$ holds the leading left singular vectors of the response of the window after division by the Cholesky factor of the damped normal matrix, as in \cref{thm:currency}(a). The random projections are the same for all windows. The horizontal offset is the common shift $o_j$ of all points in $e_j$, two numbers.
+
+\textbf{Scored methods} see both scores of every window in 64 further replays. In each of them every window moves its two knots along its 3 or 8 leading response directions by independent Gaussian amounts of 1 unit, or along 3 by 0.3 units. From the learned response we know the predicted change $\delta y$ of the errors, and
+\begin{equation}
+\|y_j+\delta y\|^2-\|y_j\|^2-\|\delta y\|^2=2\,\delta y\T y_j
+\label{eq:scoreread}
+\end{equation}
+is a linear measurement of $y_j$, separately for the two halves of $y_j$. We give the regression a noise whose standard deviation is the sum of the squares, $\|y_j\|^2+\|\delta y\|^2$. Smaller values did worse. \Cref{tab:info} shows in every column the best value of the three probes, chosen by the result; no single probe reaches all four. \Cref{tab:infomore} adds other probes: pairs of opposite edits, whose difference is free of the even terms, and the edits of \cref{thm:currency}(b), drawn from the inverse of the damped normal matrix.
+
+\textbf{Correction and measure.} Every method solves \cref{eq:joint} for $\lambda=0.003$, $0.03$ and $0.3$, clips the steps, replays the three commands twice each and keeps the best one, if it is better than the unedited command. All rows of \cref{tab:info} but the first use these six replays, also the one with predicted errors. The missed share is computed before that, in the quadratic model with $\lambda=0.03$: with $D$ the reducible cost under the true errors of the unedited replay, it is $D(x)/D(0)$ for the correction $x$ from the inferred errors.
+
+\InfoMore{}
+
+\textbf{Relation to the first test.} Rules N6 and N7 of the first test (\cref{tab:rules}) concern an earlier form of this experiment on the same motions. There the response network also read state and errors of the replay, for all methods alike, and the regression on scores assumed less noise. The numbers therefore differ from those of \cref{tab:info}. The present form is stricter, since a scored method cannot learn about the errors through the response, and it is kinder to the scores.

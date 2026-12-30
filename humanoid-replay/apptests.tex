@@ -1,0 +1,134 @@
+\section{Rules of the Three Blind Tests}
+\label{app:rules}
+Before each test the rules below were written to a file with hashes of all scripts, models and motion files. No robot had been simulated on the blind motions before, and nothing was changed afterwards except the one step noted below for the first test. The rules were not registered publicly. The motions of the third test are at least 30\,s long, never pitch the pelvis by more than 60 degrees and are no near copies of motions used before or of each other. A motion counts as a near copy if at least a quarter of its windows of one second have a counterpart in another motion with a root mean square difference of the joint angles below 0.08\,rad. The test takes all such interactions in HumanTracker and a random draw of its motions of daily life. Ratios are geometric means over the motions. Brackets are 5\% and 95\% bootstrap quantiles over motions, in the third test within the two kinds of motions, in the first test over source files, then motions. In the first two tests the best rival is the one with the lowest global error on the blind motions among whole-motion search with 16 iterations, window search with $8\times40$ rollouts and TTCO; it is thus chosen after the fact in favor of the rivals. In the third test the main rule names all three. The rules for choosing its editor were written down before the development runs were read, and we broke one of them: eight settings were tried on development motions instead of six, the last two after a look at the others. None of the first six had passed our limit on falls on all development motions. The eighth passed it and had the lowest error among those that did; it is the editor of the third test.
+\RulesThree
+
+\RulesTwo
+
+\RulesTable
+
+\section{More Results of the Third Test}
+\label{app:third}
+\Cref{tab:more3} lists the runs that are not in \cref{tab:main}, and \cref{tab:data} the errors with responses learned from fewer data. Of these runs only the second version with 20 replays enters a rule, R7. \Cref{fig:drift} shows the error over time. Without edits the median error stays between 9 and 14\,cm on HoloMotion and between 24 and 38\,cm on Humanoid-GPT after the first five seconds. With Ours-50 it never exceeds 6.5 and 8.3\,cm.
+\begin{table}[ht]
+\caption{Third blind test, further runs; geometric means over 60 motions. The second version runs without its final check.}
+\label{tab:more3}\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& \multicolumn{4}{c}{HoloMotion} & \multicolumn{4}{c}{Humanoid-GPT}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+& steps & global (cm) & local (cm) & falls & steps & global (cm) & local (cm) & falls\\
+\midrule
+\MoreRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\begin{minipage}[t]{.47\textwidth}
+\caption{\textbf{Training data of the response}; global (g) and local (l) error of Ours-20 in cm, third blind test, one seed except in the last row. With a constant matrix the editor is model-based ILC; its damping was tuned.}
+\label{tab:data}\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}[t]{@{}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{HoloMotion} & \multicolumn{2}{c}{Hum.-GPT}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+& g & l & g & l\\
+\midrule
+\DataRows
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{.5\textwidth}
+\caption{\textbf{Falls on the changed robots}, percent of the judging replays, third blind test. Parameters in \cref{tab:robots}.}
+\label{tab:plantfalls}\centering\scriptsize\setlength{\tabcolsep}{1.9pt}
+\begin{tabular}[t]{@{}lrrrrrrrrrr@{}}
+\toprule
+& \multicolumn{5}{c}{HoloMotion} & \multicolumn{5}{c}{Humanoid-GPT}\\
+\cmidrule(lr){2-6}\cmidrule(l){7-11}
+& P7 & P8 & P9 & P10 & P11 & P7 & P8 & P9 & P10 & P11\\
+\midrule
+\PlantFalls
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{table}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=.55\textwidth]{fig/drift10.pdf}
+\caption{\textbf{Error over time} on the 60 motions of the third test. Median and quartiles over motions.}
+\label{fig:drift}
+\end{figure}
+
+\ThirdMore{}
+
+\input{apptwo}
+\section{More Results of the Second Test}
+\label{app:more}
+\MoreTwo
+
+\textbf{The quantities of \cref{thm:currency} on the trackers.} We evaluated \cref{eq:tail} and $R_0$ for the world errors of six design motions of 30\,s per tracker with the response of the full network, $\lambda=0.003$ and unit weights. This is the damping of the editor. Then $R_0$ lies between 84 and 119 on HoloMotion and between 68 and 93 on Humanoid-GPT, for 5{,}250 coordinates. The share $R_r/R_0$ is 0.75, 0.57, 0.40 and 0.29 for $r=1,2,4,8$ on the first tracker and 0.72, 0.50, 0.36 and 0.26 on the second. If the white errors are replaced by the measured ones, the same $r$ numbers per window leave 0.35, 0.045, 0.004 and 0.001, and 0.45, 0.018, 0.001 and 0.0004. On HoloMotion $R_0$ grows in proportion to the length of the motion: the first 5, 10, 20 and 30\,s of the same six motions have 17, 35, 71 and 108 effective degrees of freedom (medians). More damping means fewer of them: the mean $R_0$ is 21 and 18 for $\lambda=0.03$, and 3 for $\lambda=0.3$ on both trackers. The curve \emph{selected} of \cref{fig:theory} is the lowest of 16 searches at every number of replays, averaged over 48 draws of the errors: twelve cross-entropy methods with 40 candidates per round (six initial scales, 8 or 20 elites) and four hill climbers with an adaptive step (four initial steps). All of them draw in the eigenbasis of the covariance of the correction with its variances.
+
+
+\SimTime
+
+\section{The First Blind Test}
+\label{app:first}
+The first version of the editor chose among three candidates per round (\cref{app:impl}). \Cref{tab:first} shows its blind test on 59 motions, 16 from LAFAN1 and 43 from G1 Moves. With 100 replays it had the lowest global error on both trackers. Rules N4 and N5 failed on Humanoid-GPT and N5 on HoloMotion (\cref{tab:rules}). \Cref{tab:sets} separates the two sets.
+
+\begin{table}[ht]
+\caption{\textbf{First blind test}, first version of the editor, geometric means over 59 motions.}
+\label{tab:first}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& \multicolumn{4}{c}{HoloMotion} & \multicolumn{4}{c}{Humanoid-GPT}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+& steps & global (cm) & local (cm) & falls & steps & global (cm) & local (cm) & falls\\
+\midrule
+\FirstRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\SetTable
+
+\textbf{What we changed.} \FirstChange{}
+
+\textbf{Weight of the global error.} The solve weighs the global error three times as much as the error relative to the window start. After the blind test we ran the first version with 100 replays on G1 Moves with weights 1 and 0.3 instead. The local error rises from 4.0 to 4.2 and 4.3\,cm on HoloMotion and from 3.8 to 3.9 and 4.0\,cm on Humanoid-GPT, and the global error changes from 5.1 to 5.5 and 6.1\,cm and from 6.5 to 6.4 and 6.9\,cm. The weight does not explain the local error on Humanoid-GPT.
+
+
+\textbf{Ablations and robots.} \FirstMore{}
+
+\begin{table}[ht]
+\caption{First version with 20 replays on G1 Moves, 43 motions; global error (cm).}
+\label{tab:firstabl}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+& HoloMotion & Humanoid-GPT\\
+\midrule
+\FirstAblRows
+\midrule
+\FirstDataRows
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[ht]
+\caption{First version on changed robots, 43 motions of G1 Moves; global error (cm). P0 was used for design.}
+\label{tab:firstplant}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& \multicolumn{4}{c}{HoloMotion} & \multicolumn{4}{c}{Humanoid-GPT}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+& P0 & P1 & P2 & P3 & P0 & P1 & P2 & P3\\
+\midrule
+\FirstPlantRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Earlier Tests}
+\label{app:earlier}
+This paper replaces an earlier editor of ours. It refined windows from stored simulator states with a network response trained under run-time feedback on part of the windows, and then needed a stage of 16 whole replays for scaling and learning control, 940 steps per window in all. Its frozen tests are listed here because they used parts of the same data. A first version, trained on AMASS only, failed 6 and 5 of 6 criteria on HumanTracker motions. The final version met 6 of 6 on new HumanTracker motions, and 5 of 5 and 3 of 5 on the 40 LAFAN1 motions of set O (\cref{tab:old}); on Humanoid-GPT its falls rose from 5.3\% to 6.9\% and its local error was not shown to be within 5\% of the searches. Tuned window search with 13{,}380 steps had 20\% and 28\% lower global error than that editor. The present editor was then designed on the design half of LAFAN1. It was not run on set O before it was frozen, but we knew the results of the rivals there, so we report this set apart from the blind test.
+\OldTable

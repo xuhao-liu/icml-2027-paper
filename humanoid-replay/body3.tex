@@ -1,0 +1,45 @@
+\section{Editing Whole Motions from Signed Errors}
+\label{sec:method}
+The editor alternates between replays of the whole motion and one least-squares solve for all knots. It needs a response and a model of how errors travel along the motion.
+
+\textbf{Response.} Split the error of window $j$ into the horizontal offset $o_j\in\R^2$ that the robot has collected before the window and the error $\bar e_j$ relative to it. The change of $\bar e_j$ is modeled as linear in the eight knots around the window, $\Delta\bar e_j=\hat A_j\T\Delta x_{(j)}$ with $\hat A_j\in\R^{280\times420}$. A network predicts
+\begin{equation}
+\hat A(s)=\hat A_0+W_1\,\mathrm{diag}(g(s))\,W_2,\qquad g(s)\in\R^{1536},
+\end{equation}
+where $s$ holds the reference around the window, the robot state at its start and the error vector of the current replay. By construction the predicted errors do not change if all knots of a window are shifted horizontally by the same amount.
+
+\textbf{Identification under feedback.} The natural training data are whole replays with random edits, regressed on the executed command. But the run-time feedback writes a reaction to the current error into the executed command. Error and command are then correlated also without any effect of the command, a classical problem of closed-loop identification \citep{forssell1999closed}. We therefore start four branches from one stored state of a replay, switch the feedback off (the policy itself still runs), add independent random offsets to the knots, and regress differences between the branches. For a control we leave the feedback on in the same branches and record the edits as executed. \IdentText{}
+
+\IdentTable{}
+
+\textbf{Joint correction with the known feedback.} Let $f_k\in\R^2$ be the shift that the feedback has added to the command up to knot $k$. Offset and shift follow a linear recursion in the edit: $\hat A$ gives the horizontal motion within a window, and the feedback law gives the next shift from the current offset. We solve this recursion in closed form; a shift that was clamped in the last replay is held constant, and the small heading correction of HoloMotion is left out. This yields matrices with $\Delta\bar e_j=\bar J_j\Delta x$ and $\Delta e_j=J_j\Delta x$ for the errors relative to the start and in the world. A round solves
+\begin{equation}
+\min_{\Delta x}\;\sum_{j}\Bigl(\|\bar e_j+\bar J_j\Delta x\|_{\bar\Omega_j}^2+3\,\|e_j+J_j\Delta x\|_{\Omega_j}^2\Bigr)+\lambda\|\Delta x\|^2
+\label{eq:joint}
+\end{equation}
+for the change $\Delta x$ of all knots. The diagonal weights $\Omega$ are the inverse sizes of the current point errors, so that the squares approximate the reported mean distance, and windows after a fall have weight zero (\cref{app:impl}). The system for 30\,s has 5{,}250 unknowns and takes \SolveTime{} on a GPU.
+
+\begin{algorithm}[t]
+\caption{Editing one motion}
+\label{alg:edit}
+\begin{algorithmic}
+\STATE $x\gets0$; replay the unedited command $M_0$ times
+\FOR{each round}
+\STATE average $\bar e_j$, $e_j$ and the shifts over the replays of $x$; shrink the errors
+\STATE $\hat A_j\gets$ network output, updated by all replays
+\STATE assemble $\bar J_j$, $J_j$ from $\hat A$ and the feedback law
+\STATE solve \cref{eq:joint} for the step $\Delta x$; clip it
+\STATE replay the command $x+\Delta x$ $M$ times
+\STATE if it is rated better: $x\gets x+\Delta x$, lower $\lambda$
+\STATE otherwise: raise $\lambda$; if $x$ has had only two\\ \quad replays, the next round only replays $x$ again
+\ENDFOR
+\STATE \textbf{return} the command rated best
+\end{algorithmic}
+\end{algorithm}
+\textbf{Rounds} (\cref{alg:edit}). We first replay the unedited command $M_0$ times. A round solves \cref{eq:joint} once, clips the step, and replays the new command $M$ times. The score of a replay is the global error plus three times the local error plus a penalty for a fall. A command is rated by its mean score plus half a standard error, and the new command is kept if it is rated better than the old one. If it is not, the next round starts from the old command again, but not with the old step: $\lambda$ rises, and every replay, kept or not, updates $\hat A$ by Bayesian linear regression with the network as prior. The part of an executed edit that the feedback decided within the window is excluded from this update, for the reason above.
+
+\textbf{Noise.} With $M=2$ the replays of one command also show how much of an error is repeatable. In every window we shrink $\bar e_j$ and the horizontal offset towards zero by a factor of James--Stein type \citep{james1961estimation} before the solve, so that a round does not correct what the next replay will not show. And a new command that fails may have lost only to a lucky old one. The round after a failure therefore makes no step but replays the old command two more times, if it has had only two replays (\cref{app:impl}).
+
+\emph{Ours-7} uses seven replays in all (six rounds, $M_0=M=1$), \emph{Ours-20} nine rounds and \emph{Ours-50} 24 rounds with $M_0=M=2$. These are 140, 400 and 1{,}000 steps per window, and no replay is made beyond them.
+
+\textbf{One candidate per round.} \CandText{}

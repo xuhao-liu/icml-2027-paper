@@ -1,0 +1,8 @@
+\section{Limitations and Conclusion}
+\label{sec:end}
+All results are from simulation, with one robot and two trackers; the changed robots differ from it in seven parameters only. The editor needs a response learned offline and replays that report body positions, which on hardware takes motion capture or good state estimation. \Cref{thm:currency} assumes that the response is known, linear and free of noise. It does not cover search that uses gradients of a learned score. \LimitFalls{}
+
+Search by score treats a replay as one evaluation of a candidate. With a response model it can be more: where the correctable errors lie in few directions, a few signed numbers per window give most of the correction. A further score gives at most one such number, and only if the response is exact; keeping or dropping gives at most one bit. \Conclusion{}
+
+\section*{Impact Statement}
+More accurate motion tracking can serve useful and harmful applications of humanoid robots alike. Lower average error does not exclude falls: some edited commands fall although the unedited command does not. Our simulated results give no safety guarantee on hardware, where every edited command needs separate validation.
